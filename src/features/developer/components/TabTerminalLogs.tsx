@@ -7,8 +7,7 @@ export const TabTerminalLogs = ({ projectId }: { projectId: string }) => {
     const [logs, setLogs] = useState<string[]>([]);
     const [isConnecting, setIsConnecting] = useState(true);
     const [isStopped, setIsStopped] = useState(false);
-    
-    // SỬA GẮT 1: Bỏ logEndRef, thay bằng containerRef trỏ thẳng vào thẻ bọc ngoài cùng
+
     const containerRef = useRef<HTMLDivElement>(null);
     const eventSourceRef = useRef<EventSource | null>(null);
     const isAutoScrollRef = useRef(true);
@@ -22,7 +21,6 @@ export const TabTerminalLogs = ({ projectId }: { projectId: string }) => {
         }
     };
 
-    // SỬA GẮT 2: Can thiệp thẳng vào tọa độ cuộn (scrollTop), không dùng scrollIntoView
     useEffect(() => {
         if (isAutoScrollRef.current && containerRef.current) {
             containerRef.current.scrollTop = containerRef.current.scrollHeight;
@@ -54,16 +52,16 @@ export const TabTerminalLogs = ({ projectId }: { projectId: string }) => {
         sse.addEventListener('EOF', () => {
             sse.close();
             setIsStopped(true);
-            setLogs(prev => [...prev, "\n[SYSTEM] Luồng Terminal đã kết thúc. Container đã bị dừng."]);
+            setLogs(prev => [...prev, "\n[SYSTEM] Terminal stream ended. Container stopped."]);
         });
 
         sse.onerror = (err) => {
-            console.error("Lỗi SSE Terminal:", err);
+            console.error("SSE Terminal Error:", err);
             sse.close();
             setIsConnecting(false);
             setIsStopped(true);
             setLogs(prev => {
-                const newLogs = [...prev, "\n[SYSTEM] Mất kết nối đến luồng log hoặc dự án chưa có Container nào hoạt động."];
+                const newLogs = [...prev, "\n[SYSTEM] Connection lost to log stream or no active container for this project."];
                 return newLogs.length > MAX_LOG_LINES ? newLogs.slice(newLogs.length - MAX_LOG_LINES) : newLogs;
             });
         };
@@ -71,14 +69,13 @@ export const TabTerminalLogs = ({ projectId }: { projectId: string }) => {
         return () => {
             if (eventSourceRef.current) {
                 eventSourceRef.current.close();
-                console.log("Terminal Log Đã ngắt kết nối")
+                console.log("Terminal Log Disconnected")
             }
         };
     }, [projectId]);
 
     return (
         <div className="animate-in fade-in duration-300 p-4">
-            {/* SỬA GẮT 3: Gắn ref={containerRef} vào thẻ div chứa thanh cuộn */}
             <div 
                 ref={containerRef}
                 className="bg-gray-950 rounded-lg shadow-inner p-4 h-[400px] overflow-y-auto font-mono text-[13px] leading-relaxed tracking-wide"
@@ -86,7 +83,7 @@ export const TabTerminalLogs = ({ projectId }: { projectId: string }) => {
             >
                 
                 {isConnecting && (
-                    <div className="text-gray-500 mb-4 animate-pulse">Đang kết nối đến container logging stream...</div>
+                    <div className="text-gray-500 mb-4 animate-pulse">Connecting to container logging stream...</div>
                 )}
 
                 <div className="text-gray-300 whitespace-pre-wrap break-all">
@@ -105,8 +102,6 @@ export const TabTerminalLogs = ({ projectId }: { projectId: string }) => {
                             <span className="w-2 h-4 bg-gray-300 animate-pulse"></span>
                         </div>
                     )}
-                    
-                    {/* Đã xóa điểm neo <div ref={logEndRef} className="h-4" /> ở đây để loại bỏ tận gốc nguyên nhân */}
                 </div>
             </div>
         </div>

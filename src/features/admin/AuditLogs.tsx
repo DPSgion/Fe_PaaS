@@ -65,7 +65,7 @@ export const AuditLogManagement = () => {
         setTotalElements(data.totalElements);
       } catch (error: any) {
         // Hứng lỗi trực tiếp từ Backend để dễ debug
-        const errorMessage = error.response?.data?.message || error.response?.data || "Không thể tải dữ liệu Audit Log lúc này.";
+        const errorMessage = error.response?.data?.message || error.response?.data || "Unable to load Audit Log data at this time.";
         console.error("Failed to fetch audit logs", error);
         toast.error(errorMessage);
         
@@ -77,7 +77,6 @@ export const AuditLogManagement = () => {
     fetchLogs();
   }, [currentPage, debouncedSearch, actionFilter, fromDate, toDate]);
 
-  // SỬA GẮT: Cập nhật hàm bôi màu cho khớp với các Enum mới
   const getActionBadgeClass = (action: string) => {
     const dangerActions = ['DELETE_USER', 'BAN_USER', 'REVOKE_ADMIN', 'DELETE_PROJECT', 'FORCE_STOP', 'DELETE_ENV'];
     const successActions = ['CREATE_USER', 'UNBAN_USER', 'GRANT_ADMIN', 'CREATE_PROJECT', 'CREATE_ENV'];
@@ -103,7 +102,7 @@ export const AuditLogManagement = () => {
       <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold text-gray-900">System Audit Logs</h2>
-          <p className="text-sm text-gray-500 mt-1">Giám sát các thao tác quan trọng trên hệ thống</p>
+          <p className="text-sm text-gray-500 mt-1">Monitoring critical system operations</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
@@ -183,7 +182,7 @@ export const AuditLogManagement = () => {
               ) : logs.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-6 py-12 text-center text-gray-500">
-                    Không tìm thấy bản ghi Audit Log nào.
+                    No audit logs found.
                   </td>
                 </tr>
               ) : (
@@ -227,7 +226,7 @@ export const AuditLogManagement = () => {
         {/* 3. Phân trang */}
         <div className="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-between items-center text-sm font-medium">
           <div className="text-gray-500">
-            Hiển thị <span className="font-bold text-gray-700">{logs.length}</span> / {totalElements} logs
+            Display <span className="font-bold text-gray-700">{logs.length}</span> / {totalElements} logs
           </div>
           
           <div className="flex items-center gap-4 text-gray-600">
@@ -236,7 +235,7 @@ export const AuditLogManagement = () => {
               disabled={currentPage === 1 || isLoading}
               className={`transition-colors ${currentPage === 1 || isLoading ? 'text-gray-400 cursor-not-allowed' : 'cursor-pointer hover:text-indigo-600'}`}
             >
-              &lt; Trước
+              &lt; Previous
             </button>
             
             <span className="bg-white border border-gray-300 px-3 py-1 rounded-md">
@@ -248,7 +247,7 @@ export const AuditLogManagement = () => {
               disabled={currentPage === totalPages || isLoading}
               className={`transition-colors ${currentPage === totalPages || isLoading ? 'text-gray-400 cursor-not-allowed' : 'cursor-pointer hover:text-indigo-600'}`}
             >
-              Tiếp &gt;
+              Next &gt;
             </button>
           </div>
         </div>

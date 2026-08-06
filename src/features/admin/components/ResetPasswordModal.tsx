@@ -42,7 +42,7 @@ export const ResetPasswordModal = ({ user, onClose, onConfirm }: ResetPasswordMo
           <div className="p-6">
             <div className="p-3 bg-teal-50 border border-teal-100 rounded-lg mb-4">
               <p className="text-xs text-teal-800 font-medium">
-                Lưu ý: Hành động này sẽ thay đổi mật khẩu của người dùng ngay lập tức. Hãy đảm bảo bạn đã lưu lại mật khẩu mới để gửi cho họ.
+                Note: This action will change the user's password immediately.
               </p>
             </div>
 
@@ -52,7 +52,7 @@ export const ResetPasswordModal = ({ user, onClose, onConfirm }: ResetPasswordMo
                 type="text" 
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Nhập hoặc tạo tự động..."
+                placeholder="Enter or generate automatically..."
                 required
                 className="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-teal-500 outline-none font-mono"
               />

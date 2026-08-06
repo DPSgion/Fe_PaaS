@@ -20,7 +20,7 @@ interface DevProjectDetailProps {
 export const DevProjectDetail = ({ mode = 'developer' }: DevProjectDetailProps) => {
     const isAdmin = mode === 'admin';
     const { projectId } = useParams();
-    const navigate = useNavigate(); // SỬA GẮT: Thêm hook này để đá về trang chủ sau khi xóa
+    const navigate = useNavigate();
     const [activeTab, setActiveTab] = useState<'deploy' | 'env' | 'logs' | 'settings'>('deploy');
 
     const [project, setProject] = useState<ProjectDetailResponse | null>(null);
@@ -57,7 +57,7 @@ export const DevProjectDetail = ({ mode = 'developer' }: DevProjectDetailProps) 
             setProject(projectData);
             if (metricsData) setMetrics(metricsData);
         } catch (error) {
-            console.error("Lỗi lấy chi tiết dự án", error);
+            console.error("Error fetching project details", error);
         } finally {
             setIsLoading(false);
         }
@@ -86,14 +86,14 @@ export const DevProjectDetail = ({ mode = 'developer' }: DevProjectDetailProps) 
         if (!projectId) return;
 
         const result = await Swal.fire({
-            title: 'Xác nhận Redeploy?',
-            text: "Bạn có chắc chắn muốn triển khai lại dự án này? Quá trình build có thể mất vài phút.",
+            title: 'Confirm Deploy?',
+            text: "Are you sure you want to redeploy this project? The build process may take a few minutes.",
             icon: 'info',
             showCancelButton: true,
             confirmButtonColor: '#4f46e5',
             cancelButtonColor: '#9ca3af',
-            confirmButtonText: 'Tiến hành',
-            cancelButtonText: 'Hủy'
+            confirmButtonText: 'Proceed',
+            cancelButtonText: 'Cancel'
         });
 
         if (result.isConfirmed) {
@@ -105,12 +105,12 @@ export const DevProjectDetail = ({ mode = 'developer' }: DevProjectDetailProps) 
                 setRefreshTrigger(prev => prev + 1);
             } catch (error: any) {
                 const data = error.response?.data;
-                let errMsg = data?.message || "Lỗi khi kích hoạt deploy.";
+                let errMsg = data?.message || "Failed to trigger deployment.";
                 
-                // Bắt thêm lỗi validation nếu backend có trả về
+                // Parse validation errors if returned by backend
                 if (data?.errors && typeof data.errors === 'object') {
                     const errorDetails = Object.values(data.errors).join('\n- ');
-                    errMsg = `${errMsg}\n\nChi tiết lỗi:\n- ${errorDetails}`;
+                    errMsg = `${errMsg}\n\nError details:\n- ${errorDetails}`;
                 }
                 
                 toast.error(errMsg, { duration: 5000 });
@@ -124,14 +124,14 @@ export const DevProjectDetail = ({ mode = 'developer' }: DevProjectDetailProps) 
         if (!projectId) return;
 
         const result = await Swal.fire({
-            title: 'Xác nhận Restart?',
-            text: "Bạn có chắc chắn muốn khởi động lại (restart) dự án này?",
+            title: 'Confirm Restart?',
+            text: "Are you sure you want to restart this project?",
             icon: 'warning',
             showCancelButton: true,
-            confirmButtonColor: '#4f46e5', // Màu indigo-600
+            confirmButtonColor: '#4f46e5',
             cancelButtonColor: '#9ca3af',
-            confirmButtonText: 'Khởi động lại',
-            cancelButtonText: 'Hủy'
+            confirmButtonText: 'Restart',
+            cancelButtonText: 'Cancel'
         });
 
         if (result.isConfirmed) {
@@ -143,11 +143,11 @@ export const DevProjectDetail = ({ mode = 'developer' }: DevProjectDetailProps) 
                 setRefreshTrigger(prev => prev + 1);
             } catch (error: any) {
                 const data = error.response?.data;
-                let errMsg = data?.message || "Lỗi khi khởi động lại dự án.";
+                let errMsg = data?.message || "Failed to restart project.";
                 
                 if (data?.errors && typeof data.errors === 'object') {
                     const errorDetails = Object.values(data.errors).join('\n- ');
-                    errMsg = `${errMsg}\n\nChi tiết lỗi:\n- ${errorDetails}`;
+                    errMsg = `${errMsg}\n\nError details:\n- ${errorDetails}`;
                 }
                 
                 toast.error(errMsg, { duration: 5000 });
@@ -161,32 +161,30 @@ export const DevProjectDetail = ({ mode = 'developer' }: DevProjectDetailProps) 
         if (!projectId) return;
 
         const result = await Swal.fire({
-            title: 'Xác nhận Start?',
-            text: "Bạn có muốn khởi động (start) dự án này không?",
+            title: 'Confirm Start?',
+            text: "Do you want to start this project?",
             icon: 'info',
             showCancelButton: true,
-            confirmButtonColor: '#4f46e5', // Màu indigo-600 quen thuộc
+            confirmButtonColor: '#4f46e5',
             cancelButtonColor: '#9ca3af',
-            confirmButtonText: 'Khởi động',
-            cancelButtonText: 'Hủy'
+            confirmButtonText: 'Start',
+            cancelButtonText: 'Cancel'
         });
 
         if (result.isConfirmed) {
             setIsStarting(true);
             try {
-                // Gọi API startProject từ projectApi
                 const message = await projectApi.startProject(projectId);
                 toast.success(message);
                 fetchDetail();
                 setRefreshTrigger(prev => prev + 1);
             } catch (error: any) {
                 const data = error.response?.data;
-                let errMsg = data?.message || "Lỗi khi khởi động dự án.";
+                let errMsg = data?.message || "Failed to start project.";
                 
-                // Bóc tách lỗi validation chi tiết từ Spring Boot
                 if (data?.errors && typeof data.errors === 'object') {
                     const errorDetails = Object.values(data.errors).join('\n- ');
-                    errMsg = `${errMsg}\n\nChi tiết lỗi:\n- ${errorDetails}`;
+                    errMsg = `${errMsg}\n\nError details:\n- ${errorDetails}`;
                 }
                 
                 toast.error(errMsg, { duration: 5000 });
@@ -200,14 +198,14 @@ export const DevProjectDetail = ({ mode = 'developer' }: DevProjectDetailProps) 
         if (!projectId) return;
 
         const result = await Swal.fire({
-            title: 'Xác nhận Stop?',
-            text: "Bạn có chắc chắn muốn dừng (stop) dự án này? Ứng dụng sẽ không thể truy cập cho đến khi được bật lại.",
+            title: 'Confirm Stop?',
+            text: "Are you sure you want to stop this project? The application will be inaccessible until it is turned back on.",
             icon: 'warning',
             showCancelButton: true,
-            confirmButtonColor: '#dc2626', // Màu đỏ (red-600) cảnh báo hành động gián đoạn
+            confirmButtonColor: '#dc2626',
             cancelButtonColor: '#9ca3af',
-            confirmButtonText: 'Dừng dự án',
-            cancelButtonText: 'Hủy'
+            confirmButtonText: 'Stop Project',
+            cancelButtonText: 'Cancel'
         });
 
         if (result.isConfirmed) {
@@ -219,11 +217,11 @@ export const DevProjectDetail = ({ mode = 'developer' }: DevProjectDetailProps) 
                 setRefreshTrigger(prev => prev + 1);
             } catch (error: any) {
                 const data = error.response?.data;
-                let errMsg = data?.message || "Lỗi khi dừng dự án.";
+                let errMsg = data?.message || "Failed to stop project.";
                 
                 if (data?.errors && typeof data.errors === 'object') {
                     const errorDetails = Object.values(data.errors).join('\n- ');
-                    errMsg = `${errMsg}\n\nChi tiết lỗi:\n- ${errorDetails}`;
+                    errMsg = `${errMsg}\n\nError details:\n- ${errorDetails}`;
                 }
                 
                 toast.error(errMsg, { duration: 5000 });
@@ -238,13 +236,13 @@ export const DevProjectDetail = ({ mode = 'developer' }: DevProjectDetailProps) 
             setIsForceStopping(true);
             try {
                 const msg = await adminApi.forceStopProject(projectId);
-                toast.success(msg || "Đã ép dừng thành công!");
+                toast.success(msg || "Force stop successful!");
                 setIsForceStopModalOpen(false);
                 setConfirmStopText('');
                 fetchDetail();
                 setRefreshTrigger(prev => prev + 1);
             } catch (error: any) {
-                const errMsg = error.response?.data?.message || "Lỗi khi ép dừng dự án.";
+                const errMsg = error.response?.data?.message || "Failed to force stop project.";
                 toast.error(errMsg);
             } finally {
                 setIsForceStopping(false);
@@ -252,20 +250,19 @@ export const DevProjectDetail = ({ mode = 'developer' }: DevProjectDetailProps) 
         }
     };
 
-    // --- LOGIC GỌI API DELETE ---
+    // --- DELETE API CALL LOGIC ---
     const handleRequestDelete = async () => {
-        // SỬA GẮT: Cho phép xóa khi dự án đang STOPPED hoặc CRASHED (Failed)
         if (!projectId || (project?.status !== 'STOPPED' && project?.status !== 'CRASHED')) return;
 
         const result = await Swal.fire({
-            title: 'Xác nhận xóa dự án?',
-            text: `Bạn muốn yêu cầu xóa dự án ${project.projectName}? Hệ thống sẽ gửi email OTP cho bạn để xác thực.`,
+            title: 'Confirm Project Deletion?',
+            text: `Do you want to request deletion for project ${project.projectName}? An OTP code will be sent to your email for verification.`,
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#dc2626',
             cancelButtonColor: '#9ca3af',
-            confirmButtonText: 'Gửi OTP Xóa',
-            cancelButtonText: 'Hủy'
+            confirmButtonText: 'Send Delete OTP',
+            cancelButtonText: 'Cancel'
         });
         
         if (result.isConfirmed) {
@@ -276,11 +273,11 @@ export const DevProjectDetail = ({ mode = 'developer' }: DevProjectDetailProps) 
                 setIsDeleteModalOpen(true);
             } catch (error: any) {
                 const data = error.response?.data;
-                let errMsg = data?.message || "Lỗi khi yêu cầu xóa dự án.";
+                let errMsg = data?.message || "Failed to request project deletion.";
                 
                 if (data?.errors && typeof data.errors === 'object') {
                     const errorDetails = Object.values(data.errors).join('\n- ');
-                    errMsg = `${errMsg}\n\nChi tiết lỗi:\n- ${errorDetails}`;
+                    errMsg = `${errMsg}\n\nError details:\n- ${errorDetails}`;
                 }
                 
                 toast.error(errMsg, { duration: 5000 });
@@ -296,13 +293,12 @@ export const DevProjectDetail = ({ mode = 'developer' }: DevProjectDetailProps) 
         setIsConfirmingDelete(true);
         try {
             const msg = await projectApi.confirmDeleteProject(projectId, otpCode);
-            toast.success(msg || "Dự án đã được xóa thành công!");
+            toast.success(msg || "Project has been deleted successfully!");
             setIsDeleteModalOpen(false);
             
-            // Đá người dùng về trang danh sách vì dự án hiện tại đã "bốc hơi"
             navigate('/my-projects', { replace: true });
         } catch (error: any) {
-            const errMsg = error.response?.data?.message || "Mã xác nhận không hợp lệ hoặc đã hết hạn.";
+            const errMsg = error.response?.data?.message || "Invalid or expired verification code.";
             toast.error(errMsg);
         } finally {
             setIsConfirmingDelete(false);
@@ -322,12 +318,12 @@ export const DevProjectDetail = ({ mode = 'developer' }: DevProjectDetailProps) 
         return (
             <div className="flex flex-col items-center justify-center h-[60vh] text-gray-400 gap-4">
                 <FiLoader className="animate-spin" size={40} />
-                <p className="font-medium text-lg">Đang kết nối đến dự án...</p>
+                <p className="font-medium text-lg">Connecting to project...</p>
             </div>
         );
     }
 
-    if (!project) return <div className="text-center p-20 text-red-500 font-bold text-xl">Không tìm thấy thông tin dự án!</div>;
+    if (!project) return <div className="text-center p-20 text-red-500 font-bold text-xl">Project details not found!</div>;
 
     return (
         <div className="max-w-6xl mx-auto pb-12 space-y-8 animate-in fade-in duration-300">
@@ -371,7 +367,7 @@ export const DevProjectDetail = ({ mode = 'developer' }: DevProjectDetailProps) 
                                     disabled={isDeploying || project.status === 'BUILDING'}
                                 >
                                     {isDeploying ? <FiLoader className="mr-2 animate-spin" /> : <FiRefreshCw className="mr-2" />}
-                                    {isDeploying ? 'Deploying...' : 'Redeploy'}
+                                    {isDeploying ? 'Deploying...' : 'Deploy'}
                                 </Button>
                                 <Button
                                     variant="outline"
@@ -411,7 +407,6 @@ export const DevProjectDetail = ({ mode = 'developer' }: DevProjectDetailProps) 
             {/* 2. Project Info Block */}
             <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-3 text-sm w-full">
-                    {/* SỬA GẮT: Nâng cấp phần hiển thị Domain thành đường link bấm được */}
                     <div className="flex items-center">
                         <span className="text-gray-500 w-24 shrink-0">Domain:</span>
                         {metrics?.domain ? (
@@ -420,7 +415,7 @@ export const DevProjectDetail = ({ mode = 'developer' }: DevProjectDetailProps) 
                                 target="_blank" 
                                 rel="noopener noreferrer"
                                 className="font-medium text-indigo-600 hover:text-indigo-800 hover:underline truncate"
-                                title="Truy cập ứng dụng"
+                                title="Access application"
                             >
                                 {metrics.domain}
                             </a>
@@ -502,7 +497,7 @@ export const DevProjectDetail = ({ mode = 'developer' }: DevProjectDetailProps) 
                 />
             )}
 
-            {/* 5. Danger Zone (Chỉ ẩn cái này với Admin) */}
+            {/* 5. Danger Zone (Hidden for Admin) */}
             {!isAdmin && (
                 <div className="bg-red-50 p-6 rounded-xl border border-red-200 flex items-start justify-between">
                     <div>
@@ -511,7 +506,6 @@ export const DevProjectDetail = ({ mode = 'developer' }: DevProjectDetailProps) 
                             Project must be in <strong className="uppercase">stopped</strong> status. We will send an OTP email to confirm this action.
                         </p>
                     </div>
-                    {/* SỬA GẮT: Nối API Request Delete và khóa nút nếu không phải STOPPED */}
                     <Button 
                         variant="outline" 
                         onClick={handleRequestDelete}
@@ -528,10 +522,10 @@ export const DevProjectDetail = ({ mode = 'developer' }: DevProjectDetailProps) 
             )}
 
             {/* ========================================================= */}
-            {/* MODAL KHU VỰC */}
+            {/* MODAL SECTION */}
             {/* ========================================================= */}
 
-            {/* STRICT CONFIRMATION MODAL - FORCE STOP (Dành riêng cho Admin) */}
+            {/* STRICT CONFIRMATION MODAL - FORCE STOP (Admin Only) */}
             {isAdmin && isForceStopModalOpen && project && (
                 <div className="fixed inset-0 bg-gray-900/60 z-50 flex items-center justify-center p-4 animate-in fade-in backdrop-blur-sm">
                     <div className="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200">
@@ -589,7 +583,6 @@ export const DevProjectDetail = ({ mode = 'developer' }: DevProjectDetailProps) 
                 </div>
             )}
 
-            {/* SỬA GẮT: OTP CONFIRMATION MODAL - DELETE PROJECT (Dành cho Developer) */}
             {!isAdmin && isDeleteModalOpen && project && (
                 <div className="fixed inset-0 bg-gray-900/60 z-50 flex items-center justify-center p-4 animate-in fade-in backdrop-blur-sm">
                     <div className="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200">

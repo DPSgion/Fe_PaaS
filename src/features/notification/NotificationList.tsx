@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { 
     FiBell, FiCheckCircle, FiAlertCircle, FiInfo, FiServer, 
-    FiCheck, FiCheckSquare, FiSearch, FiFilter, FiX, FiChevronDown 
+    FiCheckSquare, FiSearch, FiFilter, FiX, FiChevronDown 
 } from 'react-icons/fi';
 import { notificationApi, type NotificationResponse } from './api/notificationApi';
 
@@ -139,7 +139,7 @@ export const NotificationList = () => {
                         </div>
                         <div>
                             <h2 className="text-xl font-bold text-gray-900">Notifications</h2>
-                            <p className="text-sm text-gray-500 mt-1">Quản lý và tra cứu thông báo hệ thống</p>
+                            <p className="text-sm text-gray-500 mt-1">System Notification Management & Search</p>
                         </div>
                     </div>
 
@@ -161,7 +161,7 @@ export const NotificationList = () => {
                         <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                         <input 
                             type="text" 
-                            placeholder="Tìm kiếm nội dung thông báo..."
+                            placeholder="Search notification content..."
                             value={searchInput}
                             onChange={(e) => setSearchInput(e.target.value)}
                             className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none transition-all"
@@ -222,7 +222,7 @@ export const NotificationList = () => {
                         <button
                             onClick={handleClearFilters}
                             className="flex items-center gap-1.5 px-3 py-2 text-sm font-semibold text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors cursor-pointer border border-red-200"
-                            title="Xóa bộ lọc"
+                            title="Clear Filter"
                         >
                             <FiX size={16} /> Clear
                         </button>
@@ -235,12 +235,12 @@ export const NotificationList = () => {
                     {isLoading ? (
                         <div className="flex flex-col items-center justify-center py-20 text-gray-400">
                             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600 mb-3"></div>
-                            <p>Đang tải thông báo...</p>
+                            <p>Loading Notifications...</p>
                         </div>
                     ) : notifications.length === 0 ? (
                         <div className="flex flex-col items-center justify-center py-20 text-gray-500">
                             <FiBell size={40} className="text-gray-300 mb-3" />
-                            <p className="font-medium">Không tìm thấy thông báo nào phù hợp.</p>
+                            <p className="font-medium">No matching notifications found.</p>
                         </div>
                     ) : (
                         <div className="divide-y divide-gray-100">
@@ -269,7 +269,7 @@ export const NotificationList = () => {
                                     <div className="flex items-center min-w-[70px] justify-end">
                                         {!notif.isRead && (
                                             <span className="text-xs flex items-center gap-1 text-indigo-600 font-semibold">
-                                                <div className="w-2 h-2 rounded-full bg-indigo-600"></div> Mới
+                                                <div className="w-2 h-2 rounded-full bg-indigo-600"></div> New
                                             </span>
                                         )}
                                     </div>

@@ -11,20 +11,20 @@ export const MyProjects = () => {
     const [isLoading, setIsLoading] = useState(true);
 
     // ==========================================================================
-    // FILTER & SEARCH STATES (ĐÃ GẮN SESSION STORAGE)
+    // FILTER & SEARCH STATES (PERSISTED IN SESSION STORAGE)
     // ==========================================================================
-    // Khởi tạo state bằng cách đọc từ bộ nhớ tạm (nếu có), không có thì lấy mặc định
+    // Initialize state by reading from temporary storage (if available), fallback to default
     const [searchInput, setSearchInput] = useState(() => sessionStorage.getItem('my_projects_search') || '');
     const [debouncedSearch, setDebouncedSearch] = useState(() => sessionStorage.getItem('my_projects_search') || '');
     const [statusFilter, setStatusFilter] = useState(() => sessionStorage.getItem('my_projects_status') || 'ALL');
 
-    // Lắng nghe sự thay đổi và tự động ghi đè xuống bộ nhớ tạm
+    // Listen to changes and automatically sync to temporary storage
     useEffect(() => {
         sessionStorage.setItem('my_projects_search', debouncedSearch);
         sessionStorage.setItem('my_projects_status', statusFilter);
     }, [debouncedSearch, statusFilter]);
 
-    // Debounce Logic cho Search
+    // Debounce Logic for Search
     useEffect(() => {
         const handler = setTimeout(() => {
             setDebouncedSearch(searchInput);
@@ -39,20 +39,20 @@ export const MyProjects = () => {
         const fetchProjects = async () => {
             setIsLoading(true);
             try {
-                // Truyền tham số search và filter xuống API
+                // Pass search and filter parameters to API
                 const data = await projectApi.getMyProjects(debouncedSearch, statusFilter);
                 setProjects(data);
             } catch (error) {
-                console.error('Lỗi khi tải danh sách dự án:', error);
+                console.error('Error loading project list:', error);
             } finally {
                 setIsLoading(false);
             }
         };
         fetchProjects();
-    }, [debouncedSearch, statusFilter]); // Tự động gọi lại khi bộ lọc thay đổi
+    }, [debouncedSearch, statusFilter]); // Re-fetch automatically when filters change
 
     // ==========================================================================
-    // GOM NHÓM DỮ LIỆU
+    // DATA GROUPING
     // ==========================================================================
     const groupedProjects = useMemo(() => {
         return projects.reduce((acc, curr) => {
@@ -77,10 +77,10 @@ export const MyProjects = () => {
     const formatDate = (dateString: string) => {
         if (!dateString) return 'N/A';
         const date = new Date(dateString);
-        return date.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        return date.toLocaleDateString('en-US', { day: '2-digit', month: '2-digit', year: 'numeric' });
     };
 
-    // Kiểm tra xem User đang dùng bộ lọc hay không
+    // Check if user is active with filters
     const isFiltering = debouncedSearch !== '' || statusFilter !== 'ALL';
 
     return (
@@ -103,7 +103,7 @@ export const MyProjects = () => {
             </div>
 
             {/* 2. Toolbar: Search & Filter */}
-            {/* Chỉ hiện Toolbar nếu đã từng có dự án, hoặc đang trong chế độ lọc */}
+            {/* Only show Toolbar if there are existing projects or when actively filtering */}
             {(projects.length > 0 || isFiltering) && (
                 <div className="flex flex-col sm:flex-row gap-4 mb-8 bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
                     {/* Search Input */}
@@ -153,15 +153,14 @@ export const MyProjects = () => {
             {isLoading ? (
                 <div className="flex flex-col items-center justify-center h-64 text-gray-400 gap-3 bg-white rounded-xl border border-gray-200 shadow-sm">
                     <FiLoader className="animate-spin" size={32} />
-                    <p className="text-sm font-medium">Đang tải danh sách dự án...</p>
+                    <p className="text-sm font-medium">Loading projects list...</p>
                 </div>
             ) : projects.length > 0 ? (
-                // KHU VỰC RENDER DỰ ÁN
+                // PROJECT RENDER SECTION
                 <div className="space-y-12">
                     {Object.entries(groupedProjects).map(([projectName, envs]) => (
                         <div key={projectName} className="space-y-4">
                             <div className="flex items-center justify-between border-b border-gray-200 pb-2">
-                                {/* SỬA GẮT: Đã xóa nút [ Cài đặt dự án ] ở đây */}
                                 <h2 className="text-xl font-bold text-gray-900 capitalize">{projectName}</h2>
                             </div>
 
@@ -209,25 +208,25 @@ export const MyProjects = () => {
                     ))}
                 </div>
             ) : isFiltering ? (
-                // State: Trống do lọc không ra kết quả
+                // State: Empty due to filter matching no records
                 <div className="bg-white border border-dashed border-gray-300 rounded-2xl flex flex-col items-center justify-center py-20 text-center px-4 shadow-sm">
                     <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mb-4 border border-gray-200">
                         <FiSearch size={28} className="text-gray-400" />
                     </div>
-                    <h3 className="text-xl font-bold text-gray-900">Không tìm thấy dự án</h3>
+                    <h3 className="text-xl font-bold text-gray-900">No Projects Found</h3>
                     <p className="text-gray-500 mt-2 max-w-sm">
-                        Không có dự án nào khớp với từ khóa hoặc bộ lọc của bạn. Hãy thử đổi điều kiện lọc.
+                        No projects matched your keyword or filter settings. Try changing your search conditions.
                     </p>
                 </div>
             ) : (
-                // State: Trống hoàn toàn (Chưa tạo dự án nào)
+                // State: Completely empty (No projects created yet)
                 <div className="bg-white border border-dashed border-gray-300 rounded-2xl flex flex-col items-center justify-center py-20 text-center px-4 shadow-sm">
                     <div className="w-20 h-20 bg-indigo-50 rounded-full flex items-center justify-center mb-4 border border-indigo-100">
                         <FiBox size={32} className="text-indigo-600" />
                     </div>
-                    <h3 className="text-xl font-bold text-gray-900">Chưa có dự án nào</h3>
+                    <h3 className="text-xl font-bold text-gray-900">No Projects Yet</h3>
                     <p className="text-gray-500 mt-2 max-w-sm mb-6">
-                        Bạn chưa triển khai dự án nào trên hệ thống. Hãy kết nối với GitHub và bắt đầu deploy ứng dụng đầu tiên của mình!
+                        You have not deployed any projects on the system yet. Connect with GitHub and start deploying your first application!
                     </p>
                     <Button 
                         variant="primary" 

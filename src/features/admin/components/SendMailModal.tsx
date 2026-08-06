@@ -19,7 +19,7 @@ export const SendMailModal = ({ project, onClose }: SendMailModalProps) => {
         e.preventDefault();
         
         if (!subject.trim() || !content.trim()) {
-            setError('Vui lòng nhập đầy đủ tiêu đề và nội dung.');
+            setError('Please enter both title and content.');
             return;
         }
 
@@ -29,10 +29,10 @@ export const SendMailModal = ({ project, onClose }: SendMailModalProps) => {
         try {
             // Dùng adminApi và project.projectId thay vì project.id
             const message = await adminApi.sendMailToDeveloper(project.projectId, { subject, content });
-            toast.success(message || "Đã gửi email thông báo thành công!");
+            toast.success(message || "Notification email sent successfully !");
             onClose(); 
         } catch (err: any) {
-            const errMsg = err.response?.data?.message || "Lỗi hệ thống. Không thể gửi mail lúc này.";
+            const errMsg = err.response?.data?.message || "System error. Unable to send email at this time.";
             setError(errMsg);
         } finally {
             setIsSending(false);
@@ -57,7 +57,7 @@ export const SendMailModal = ({ project, onClose }: SendMailModalProps) => {
                 <form onSubmit={handleSendMail}>
                     <div className="p-6 space-y-4">
                         <div className="bg-gray-50 p-3 rounded-lg border border-gray-200 text-sm text-gray-700">
-                            Đang soạn thư gửi đến chủ sở hữu của dự án <strong className="text-gray-900">{project.projectName}</strong>.
+                            Drafting email to project owner...<strong className="text-gray-900">{project.projectName}</strong>.
                         </div>
 
                         {error && (
@@ -73,7 +73,7 @@ export const SendMailModal = ({ project, onClose }: SendMailModalProps) => {
                                 value={subject}
                                 onChange={(e) => setSubject(e.target.value)}
                                 className="w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 p-2.5 text-sm outline-none transition-all"
-                                placeholder="[Be-PaaS Admin] Thông báo về dự án..."
+                                placeholder="[Be-PaaS Admin] Project notification..."
                                 disabled={isSending}
                             />
                         </div>
@@ -85,7 +85,7 @@ export const SendMailModal = ({ project, onClose }: SendMailModalProps) => {
                                 onChange={(e) => setContent(e.target.value)}
                                 rows={6}
                                 className="w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 p-2.5 text-sm outline-none transition-all resize-none"
-                                placeholder="Nhập nội dung thư nhắc nhở/thông báo chi tiết tại đây..."
+                                placeholder="Enter detailed reminder/notification content here..."
                                 disabled={isSending}
                             />
                         </div>

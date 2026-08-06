@@ -22,7 +22,7 @@ export const TabDeployHistory = ({ projectId, refreshTrigger }: { projectId: str
             }
             setIsLast(data.last);
         } catch (error) {
-            console.error("Lỗi lấy lịch sử", error);
+            console.error("Failed to fetch history", error);
         } finally {
             setIsLoading(false);
         }
@@ -69,7 +69,7 @@ export const TabDeployHistory = ({ projectId, refreshTrigger }: { projectId: str
                             <tr key={item.id} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
                                 <td className="px-6 py-4 align-top">
                                     <div className="font-medium text-gray-900">
-                                        {item.startTime ? new Date(item.startTime).toLocaleString('vi-VN') : 'Đang khởi tạo...'}
+                                        {item.startTime ? new Date(item.startTime).toLocaleString('vi-VN') : 'Initializing...'}
                                     </div>
                                     <div className="text-xs text-gray-500 mt-1">Build: {item.buildDuration}</div>
                                 </td>
@@ -101,7 +101,7 @@ export const TabDeployHistory = ({ projectId, refreshTrigger }: { projectId: str
                 </table>
                 {isLoading && (
                     <div className="text-center py-4 text-gray-400 text-sm flex items-center justify-center gap-2">
-                        <FiLoader className="animate-spin" /> Đang tải thêm dữ liệu...
+                        <FiLoader className="animate-spin" /> Loading more data...
                     </div>
                 )}
             </div>

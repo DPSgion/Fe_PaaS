@@ -34,16 +34,6 @@ export const AddUserModal = ({ currentUserRole, onClose, onSave }: AddUserModalP
     }
   };
 
-  // Hàm bắt sự kiện khi người dùng chọn file
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setAvatarFile(file);
-      // Tạo một URL tạm thời trên RAM trình duyệt để hiện ảnh Preview
-      setPreviewUrl(URL.createObjectURL(file));
-    }
-  };
-
   // Hàm xóa file đã chọn
   const handleRemoveFile = () => {
     setAvatarFile(null);
@@ -130,7 +120,7 @@ export const AddUserModal = ({ currentUserRole, onClose, onSave }: AddUserModalP
                   </div>
                 ) : (
                   <label 
-                    title="Tính năng đang được phát triển"
+                    title="Feature under development"
                     className="flex items-center justify-center w-16 h-16 rounded-full border-2 border-dashed border-gray-200 bg-gray-50 transition-colors cursor-not-allowed text-gray-300 opacity-60"
                   >
                     <FiUploadCloud size={20} />
@@ -138,8 +128,8 @@ export const AddUserModal = ({ currentUserRole, onClose, onSave }: AddUserModalP
                   </label>
                 )}
                 <div className="text-xs text-gray-400 opacity-70">
-                  <p>Hỗ trợ định dạng: JPG, PNG, GIF.</p>
-                  <p>Kích thước tối đa: 2MB. <span className="text-orange-500 font-semibold">(Chưa phát triển)</span></p>
+                  <p>Supported formats: JPG, PNG, GIF.</p>
+                  <p>Maximum file size: 2MB. <span className="text-orange-500 font-semibold">(Not yet developed)</span></p>
                 </div>
               </div>
             </div>

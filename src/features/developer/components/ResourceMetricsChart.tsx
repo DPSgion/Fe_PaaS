@@ -9,7 +9,7 @@ const MAX_DATA_POINTS = 30;
 
 interface ResourceMetricsChartProps {
     projectId: string;
-    onDataUpdate?: (cpu: string, ram: string) => void; // Thêm dòng này
+    onDataUpdate?: (cpu: string, ram: string) => void;
 }
 
 
@@ -26,7 +26,7 @@ export const ResourceMetricsChart = ({ projectId, onDataUpdate }: ResourceMetric
             // Cắt giữ lại đúng MAX_DATA_POINTS mới nhất để khỏi tràn RAM
             setData(chartData.length > MAX_DATA_POINTS ? chartData.slice(-MAX_DATA_POINTS) : chartData);
         } catch (error) {
-            console.error("Lỗi khi tải dữ liệu biểu đồ", error);
+            console.error("Failed to load chart data", error);
         } finally {
             setIsLoading(false);
         }
@@ -45,7 +45,6 @@ export const ResourceMetricsChart = ({ projectId, onDataUpdate }: ResourceMetric
                 `${ramVal} MB` 
             );
         }
-    // SỬA GẮT Ở ĐÂY: Xóa onDataUpdate, chỉ giữ lại [data]
     }, [data]);
 
     // 2. Setup luồng thời gian thực (SSE)
@@ -55,7 +54,6 @@ export const ResourceMetricsChart = ({ projectId, onDataUpdate }: ResourceMetric
         // Gọi lấy data lịch sử trước để biểu đồ không bị trắng khi vừa vào trang
         fetchInitialData();
 
-        // Lấy Base URL từ biến môi trường của Vite, hoặc fallback về localhost:8080
         const baseURL = axios.defaults.baseURL || 'http://localhost:8080';
 
         // Nối thẳng vào endpoint thực tế của Spring Boot
@@ -83,20 +81,19 @@ export const ResourceMetricsChart = ({ projectId, onDataUpdate }: ResourceMetric
                         : updatedData;
                 });
             } catch (error) {
-                console.error("❌ Lỗi Parse dữ liệu SSE:", error);
+                console.error("❌ SSE Data Parse Error:", error);
             }
         });
 
         sse.onerror = (err) => {
-            console.error("⚠️ Mất kết nối SSE, luồng đang bị gián đoạn:", err);
-            // EventSource tự động reconnect mặc định, nên bạn không cần viết logic setInterval ở đây
+            console.error("⚠️ SSE connection lost, stream interrupted:", err);
+            // EventSource tự động reconnect mặc định
         };
 
-        // Rút ống dẫn, giải phóng bộ nhớ khi người dùng chuyển sang trang khác
         return () => {
             if (eventSourceRef.current) {
                 eventSourceRef.current.close();
-                console.log("🛑 Đã ngắt kết nối SSE an toàn.");
+                console.log("🛑 SSE disconnected safely.");
             }
         };
     }, [projectId]);
@@ -110,7 +107,7 @@ export const ResourceMetricsChart = ({ projectId, onDataUpdate }: ResourceMetric
                     Real-time Resource Usage (CPU & RAM)
                 </h3>
 
-                {/* Nút Refresh giờ đóng vai trò Sync lại toàn bộ dữ liệu lịch sử nếu mạng lỗi */}
+                {/* Nút Refresh giờ đóng vai trò Sync lại toàn bộ dữ liệu lịch sử nếu mạng lỗi
                 <button
                     onClick={fetchInitialData}
                     disabled={isLoading}
@@ -118,18 +115,18 @@ export const ResourceMetricsChart = ({ projectId, onDataUpdate }: ResourceMetric
                     title="Force sync data"
                 >
                     <FiRefreshCw className={isLoading ? "animate-spin" : ""} size={16} />
-                </button>
+                </button> */}
             </div>
 
             {/* Khu vực vẽ biểu đồ (Giữ nguyên thiết kế Recharts) */}
             <div className="h-72 w-full">
                 {isLoading && data.length === 0 ? (
                     <div className="w-full h-full flex items-center justify-center text-gray-400 font-mono text-sm">
-                        Đang thiết lập kết nối thời gian thực...
+                        Establishing real-time connection...
                     </div>
                 ) : data.length === 0 ? (
                     <div className="w-full h-full flex items-center justify-center text-gray-400 border border-dashed border-gray-200 rounded-lg">
-                        Chưa có dữ liệu tài nguyên
+                        No resource data available
                     </div>
                 ) : (
                     <ResponsiveContainer width="100%" height="100%">

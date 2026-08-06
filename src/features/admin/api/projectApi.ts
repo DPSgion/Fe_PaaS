@@ -7,7 +7,7 @@ export interface AdminMailRequest {
 
 
 // ============================================================================
-// TYPES (ĐỒNG BỘ 100% VỚI SPRING BOOT DTO)
+// TYPES (SPRING BOOT DTO)
 // ============================================================================
 export type ProjectStatus = 'RUNNING' | 'STOPPED' | 'CRASHED';
 

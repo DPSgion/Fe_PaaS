@@ -1,12 +1,12 @@
 import { Link, useLocation } from 'react-router-dom';
-import { FiGrid, FiDatabase, FiServer, FiUsers, FiLayers, FiList, FiBell, FiSettings } from 'react-icons/fi';
+import { FiDatabase, FiUsers, FiLayers, FiList, FiBell, FiSettings } from 'react-icons/fi';
 import { useEffect, useState } from 'react';
 
 const navItems = [
   { 
     group: "Personal Space", 
     items: [
-      { name: "Dashboard", path: "/", icon: FiGrid },
+      // { name: "Dashboard", path: "/", icon: FiGrid },
       { name: "My Projects", path: "/my-projects", icon: FiDatabase },
       { name: "Notifications", path: "/notifications", icon: FiBell },
     ]
@@ -14,7 +14,7 @@ const navItems = [
   { 
     group: "System Admin", 
     items: [
-      { name: "System Overview", path: "/admin/overview", icon: FiServer },
+      // { name: "System Overview", path: "/admin/overview", icon: FiServer },
       { name: "User Management", path: "/admin/users-management", icon: FiUsers },
       { name: "All Projects", path: "/admin/all-projects", icon: FiLayers },
       { name: "Audit Logs", path: "/admin/audit-logs", icon: FiList },
@@ -24,7 +24,7 @@ const navItems = [
 
 export const Sidebar = () => {
   const { pathname } = useLocation();
-  // SỬA GẮT: Tách làm 2 state phân quyền rõ ràng
+  // Tách làm 2 state phân quyền rõ ràng
   const [isAdmin, setIsAdmin] = useState(false);
   const [isSystemAdmin, setIsSystemAdmin] = useState(false);
 

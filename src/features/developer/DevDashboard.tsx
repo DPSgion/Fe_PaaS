@@ -2,7 +2,7 @@
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { MetricCard } from '../../components/shared/MetricCard';
 
-// 1. Cập nhật dữ liệu giả (Mock Data) phần Logs bao gồm cả ngày và giờ
+// 1. Updated log mock data including both date and time
 const mockRecentDeploys = [
   { id: 1, name: 'Cupzone Backend', status: 'Success', commitSha: 'a1b2c3d', commitTitle: 'fix: jwt token expiry', time: '10 mins ago' },
   { id: 2, name: 'AI English Master', status: 'Failed', commitSha: 'f4e5d6c', commitTitle: 'feat: add whisper integration', time: '2 hours ago' },
@@ -27,7 +27,7 @@ export const DevDashboard = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
         <MetricCard title="Total" value={4} />
         
-        {/* Tăng kích thước khu vực hiển thị trạng thái đang build (+1 🕒) */}
+        {/* Increased size of build status area (+1 🕒) */}
         <MetricCard 
           title="Running" 
           value={1} 
@@ -93,7 +93,7 @@ export const DevDashboard = () => {
             <tbody>
               {mockLogs.map((log, index) => (
                 <tr key={index} className="border-b border-gray-100 last:border-0 hover:bg-gray-50">
-                  {/* Nới rộng độ rộng cột (w-44) để hiển thị vừa vặn cả ngày và giờ */}
+                  {/* Expanded column width (w-44) to fit both date and time */}
                   <td className="px-6 py-3 w-44 text-gray-400 align-top whitespace-nowrap">{log.datetime}</td>
                   <td className="px-6 py-3 text-gray-800">{log.event}</td>
                 </tr>

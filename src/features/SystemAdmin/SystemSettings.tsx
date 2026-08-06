@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { FiSettings, FiSave, FiEdit2, FiX, FiCheckCircle } from 'react-icons/fi';
+import { FiSettings, FiSave, FiEdit2, FiX } from 'react-icons/fi';
 import { systemSettingApi, type SettingResponse } from './api/systemSettingApi';
 import { Button } from '../../components/ui/Button';
 
@@ -36,14 +36,14 @@ export const SystemSettings = () => {
     };
 
     const handleSave = async (key: string) => {
-        if (!editValue.trim()) return alert("Giá trị không được để trống!");
+        if (!editValue.trim()) return alert("Value cannot be empty!");
         setIsSaving(true);
         try {
             await systemSettingApi.updateSetting(key, editValue.trim());
             setEditingKey(null);
-            fetchSettings(); // Refresh lại dữ liệu
+            fetchSettings(); // Refresh data
         } catch (error: any) {
-            alert(error.response?.data?.message || "Lỗi khi lưu cấu hình!");
+            alert(error.response?.data?.message || "Error saving configuration!");
         } finally {
             setIsSaving(false);
         }
@@ -57,8 +57,8 @@ export const SystemSettings = () => {
                     onChange={(e) => setEditValue(e.target.value)}
                     className="w-full px-3 py-2 border border-indigo-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
                 >
-                    <option value="true">True (Bật)</option>
-                    <option value="false">False (Tắt)</option>
+                    <option value="true">True (Enabled)</option>
+                    <option value="false">False (Disabled)</option>
                 </select>
             );
         }
@@ -85,7 +85,7 @@ export const SystemSettings = () => {
     };
 
     if (isLoading) {
-        return <div className="p-10 text-center text-gray-500">Đang tải cấu hình hệ thống...</div>;
+        return <div className="p-10 text-center text-gray-500">Loading system configuration...</div>;
     }
 
     return (
@@ -96,7 +96,7 @@ export const SystemSettings = () => {
                 </div>
                 <div>
                     <h2 className="text-2xl font-bold text-gray-900">System Settings</h2>
-                    <p className="text-sm text-gray-500 mt-1">Cấu hình lõi hệ thống PaaS. Các thay đổi sẽ được nạp trực tiếp vào RAM (Cache).</p>
+                    <p className="text-sm text-gray-500 mt-1">PaaS core system configuration. Changes will be directly loaded into RAM (Cache).</p>
                 </div>
             </div>
 

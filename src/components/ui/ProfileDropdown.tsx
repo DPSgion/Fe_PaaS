@@ -40,14 +40,14 @@ export const ProfileDropdown = () => {
 
     const handleLogout = async () => {
         const result = await Swal.fire({
-            title: 'Xác nhận đăng xuất?',
-            text: "Bạn có chắc chắn muốn thoát khỏi hệ thống?",
+            title: 'Confirm Logout ?',
+            text: "Are you sure you want to log out ?",
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#4f46e5',
             cancelButtonColor: '#9ca3af',
-            confirmButtonText: 'Đăng xuất',
-            cancelButtonText: 'Hủy'
+            confirmButtonText: 'Logout',
+            cancelButtonText: 'Cancle'
         });
 
         if (result.isConfirmed) {

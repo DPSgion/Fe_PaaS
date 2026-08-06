@@ -7,11 +7,11 @@ import { GithubCallback } from '../features/profile/GithubCallback';
 
 import { UserProfile } from '../features/profile/UserProfile';
 
-import { DevDashboard } from '../features/developer/DevDashboard';
+// import { DevDashboard } from '../features/developer/DevDashboard';
 import { MyProjects } from '../features/developer/MyProjects';
 import { DevProjectDetail } from '../features/developer/DevProjectDetail';
 
-import { SystemOverview } from '../features/admin/SystemOverview';
+// import { SystemOverview } from '../features/admin/SystemOverview';
 import { UsersManagement } from '../features/admin/UsersManagement';
 import { AuditLogManagement } from '../features/admin/AuditLogs';
 import { AllProjects } from '../features/admin/AllProjects';
@@ -38,7 +38,7 @@ export const AppRoutes = () => {
           <Route element={<MainLayout />}>
             
             {/* Personal Space Routes */}
-            <Route path="/" element={<DevDashboard />} />
+            <Route path="/" element={<MyProjects />} />
             <Route path="/my-projects" element={<MyProjects />} />
             <Route path="/projects/new" element={<CreateProject />} />
             <Route path="/project/:projectId/env/:envId" element={<DevProjectDetail />} />
@@ -49,7 +49,7 @@ export const AppRoutes = () => {
             <Route path="/github/callback" element={<GithubCallback />} />
 
             {/* Admin Routes */}
-            <Route path="/admin/overview" element={<SystemOverview />} />
+            {/* <Route path="/admin/overview" element={<SystemOverview />} /> */}
             <Route path="/admin/users-management" element={<UsersManagement />} />
             <Route path="/admin/all-projects" element={<AllProjects />} />
             <Route path="/admin/audit-logs" element={<AuditLogManagement />} />

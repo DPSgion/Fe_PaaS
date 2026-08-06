@@ -37,10 +37,9 @@ export const DeployLogViewer = ({ isOpen, onClose, deploymentId, status, onDeplo
             // KỊCH BẢN 1: ĐANG BUILD -> MỞ ỐNG SSE NGHE LÉN
             // ----------------------------------------------------
             setIsStreaming(true);
-            // Lấy baseURL từ file cấu hình của bạn, dự phòng localhost:8080 nếu lỗi
+            // Lấy baseURL từ file cấu hình, dự phòng localhost:8080 nếu lỗi
             const baseUrl = axios.defaults.baseURL || 'http://localhost:8080';
 
-            // Nối thẳng với endpoint backend (nhớ check lại xem BE của bạn có prefix /api không nhé)
             const sseUrl = `${baseUrl}/deployments/${deploymentId}/logs/live`;
 
             const sse = new EventSource(sseUrl, { withCredentials: true });
@@ -51,7 +50,7 @@ export const DeployLogViewer = ({ isOpen, onClose, deploymentId, status, onDeplo
                 setLogs(prev => [...prev, event.data]);
             });
 
-            // Hứng nhịp tim (Ping) -> Bỏ qua không in ra màn hình
+            // Hứng Ping -> Bỏ qua không in ra màn hình
             sse.addEventListener('ping', () => {
                 console.log("Received keep-alive ping from server.");
             });
@@ -60,14 +59,14 @@ export const DeployLogViewer = ({ isOpen, onClose, deploymentId, status, onDeplo
             sse.addEventListener('EOF', () => {
                 sse.close();
                 setIsStreaming(false);
-                setLogs(prev => [...prev, "\n[SYSTEM] Tiến trình triển khai đã hoàn tất."]);
+                setLogs(prev => [...prev, "\n[SYSTEM] Deployment process completed."]);
                 if (onDeployFinished) onDeployFinished();
             });
 
             sse.onerror = (err) => {
                 sse.close();
                 setIsStreaming(false);
-                console.error("Lỗi SSE Live Log:", err);
+                console.error("SSE Live Log Error:", err);
             };
 
         } else {
@@ -81,14 +80,14 @@ export const DeployLogViewer = ({ isOpen, onClose, deploymentId, status, onDeplo
                     setLogs(data.split('\n'));
                 })
                 .catch(() => {
-                    setLogs(["[ERROR] Không thể lấy dữ liệu log hoặc file log đã bị xóa."]);
+                    setLogs(["[ERROR] Unable to retrieve log data or the log file has been deleted."]);
                 })
                 .finally(() => {
                     setIsLoading(false);
                 });
         }
 
-        // Hủy đăng ký (Rút ống dẫn) khi đóng Modal
+        // Hủy đăng ký khi đóng Modal
         return () => {
             if (eventSourceRef.current) {
                 eventSourceRef.current.close();
@@ -134,9 +133,9 @@ export const DeployLogViewer = ({ isOpen, onClose, deploymentId, status, onDeplo
                 {/* Terminal Window */}
                 <div className="flex-1 overflow-y-auto p-8 font-mono text-[15px] leading-loose bg-[#1e1e1e] tracking-wide">
                     {isLoading ? (
-                        <div className="text-gray-500 animate-pulse">Đang tải lịch sử log...</div>
+                        <div className="text-gray-500 animate-pulse">Loading log history......</div>
                     ) : logs.length === 0 && !isStreaming ? (
-                        <div className="text-gray-500 italic">Không có dữ liệu ghi nhận.</div>
+                        <div className="text-gray-500 italic">No data recorded.</div>
                     ) : (
                         <div className="text-gray-300 whitespace-pre-wrap break-words"> {/* Thêm break-words ở đây để chống cuộn ngang */}
                             {logs.map((log, idx) => {

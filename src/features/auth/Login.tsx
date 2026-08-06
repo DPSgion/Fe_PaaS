@@ -98,7 +98,7 @@ export const Login = () => {
                 <span className="animate-pulse font-mono">AUTHENTICATING...</span>
               ) : (
                 <>
-                  <span className="font-mono">INITIALIZE SESSION</span>
+                  <span className="font-mono">LOG IN</span>
                   <FiArrowRight />
                 </>
               )}

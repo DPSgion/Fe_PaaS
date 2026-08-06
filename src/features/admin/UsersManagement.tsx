@@ -51,7 +51,7 @@ export const UsersManagement = () => {
   }, [searchInput]);
 
   // ==========================================================================
-  // API CALLS (Bắn request khi trang hoặc từ khóa bị thay đổi)
+  // API CALLS
   // ==========================================================================
   useEffect(() => {
     const fetchUsers = async () => {
@@ -92,9 +92,9 @@ export const UsersManagement = () => {
       setUsers(prev => prev.map(u => u.id === updatedUser.id ? updatedUser : u));
       
       setEditRoleUser(null); // Tắt Modal
-      toast.success("Cập nhật quyền thành công!");
+      toast.success("Permissions updated successfully !");
     } catch (err: any) {
-      const errorMessage = err.response?.data?.message || err.response?.data || 'Lỗi hệ thống.';
+      const errorMessage = err.response?.data?.message || err.response?.data || 'System Error';
       toast.error(errorMessage);
     }
   };
@@ -105,15 +105,15 @@ export const UsersManagement = () => {
       setUsers(prev => prev.map(u => u.id === updatedUser.id ? updatedUser : u));
       
       setStatusUser(null); // Đóng Modal
-      toast.success(`Đã ${newStatus === 'ACTIVE' ? 'mở khóa' : 'khóa'} tài khoản thành công!`);
+      toast.success(`Account ${newStatus === 'ACTIVE' ? 'unlocked' : 'locked'} successfully!`);
     } catch (err: any) {
-      const errorMessage = err.response?.data?.message || err.response?.data || 'Lỗi hệ thống.';
+      const errorMessage = err.response?.data?.message || err.response?.data || 'System Error.';
       toast.error(errorMessage);
     }
   };
 
   const handleAddUser = async (payload: CreateUserPayload) => {
-    // Không dùng try...catch ở đây nữa. Nếu API lỗi, nó sẽ văng thẳng về AddUserModal
+    // Không dùng try...catch ở đây. Nếu API lỗi, nó sẽ văng thẳng về AddUserModal
     const newUser = await adminApi.createUser(payload);
     
     setUsers(prev => [newUser, ...prev]);
@@ -121,7 +121,7 @@ export const UsersManagement = () => {
     
     // Tạo thành công thì tự đóng modal
     setIsAddModalOpen(false);
-    toast.success("Tạo người dùng thành công! Thông tin đăng nhập đã sẵn sàng.");
+    toast.success("User created successfully! Login credentials are ready.");
   };
 
   // Hàm kiểm tra xem tài khoản đang đăng nhập có quyền Reset không
@@ -139,9 +139,9 @@ export const UsersManagement = () => {
       const res = await adminApi.resetPassword(userId, { password: newPassword });
       setResetPasswordUser(null);
       // Backend trả về mật khẩu, tiện tay in ra cho Admin copy luôn
-      toast.success(`Đổi mật khẩu thành công!\n\nTài khoản: ${res.username}\nMật khẩu mới: ${res.newPassword}\n\nHãy copy và gửi mật khẩu này cho người dùng.`);
+      toast.success(`Password changed successfully!\n\nAccount: ${res.username}\nNew password: ${res.newPassword}\n\nPlease copy and send this password to the user.`);
     } catch (err: any) {
-      const errorMessage = err.response?.data?.message || err.response?.data || 'Lỗi hệ thống. Không thể reset mật khẩu.';
+      const errorMessage = err.response?.data?.message || err.response?.data || 'System error. Unable to reset password.';
       toast.error(errorMessage);
     }
   };
@@ -215,11 +215,10 @@ export const UsersManagement = () => {
               ) : users.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-6 py-12 text-center text-gray-500">
-                    Không tìm thấy người dùng nào phù hợp.
+                    No matching users found.
                   </td>
                 </tr>
               ) : (
-                // ĐÃ ĐỔI TỪ users.map THÀNH displayedUsers.map
                 users.map((user) => (
                   <tr key={user.id} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
                     <td className="px-6 py-4 font-medium text-gray-900 flex items-center gap-3">
@@ -298,7 +297,7 @@ export const UsersManagement = () => {
         {/* 3. Pagination */}
         <div className="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-between items-center text-sm font-medium">
           <div className="text-gray-500">
-            Hiển thị <span className="font-bold text-gray-700">{users.length}</span> / {totalElements} người dùng
+            Display <span className="font-bold text-gray-700">{users.length}</span> / {totalElements} người dùng
           </div>
           
           <div className="flex items-center gap-4 text-gray-600">
@@ -307,11 +306,11 @@ export const UsersManagement = () => {
               disabled={currentPage === 1 || isLoading}
               className={`transition-colors ${currentPage === 1 || isLoading ? 'text-gray-400 cursor-not-allowed' : 'cursor-pointer hover:text-indigo-600'}`}
             >
-              &lt; Trước
+              &lt; Previous
             </button>
             
             <span className="bg-white border border-gray-300 px-3 py-1 rounded-md">
-              Trang {currentPage} / {totalPages}
+              Page {currentPage} / {totalPages}
             </span>
             
             <button 
@@ -319,7 +318,7 @@ export const UsersManagement = () => {
               disabled={currentPage === totalPages || isLoading}
               className={`transition-colors ${currentPage === totalPages || isLoading ? 'text-gray-400 cursor-not-allowed' : 'cursor-pointer hover:text-indigo-600'}`}
             >
-              Tiếp &gt;
+              Next &gt;
             </button>
           </div>
         </div>
@@ -329,7 +328,6 @@ export const UsersManagement = () => {
       {/* MODALS AREA */}
       {/* ========================================================================= */}
       
-      {/* Modal: ADD USER */}
       {/* Modal: ADD USER */}
       {isAddModalOpen && (
         <AddUserModal 

@@ -29,7 +29,7 @@ export const EnvVariablesTab = ({ projectId }: EnvVariablesTabProps) => {
             const data = await projectApi.getEnvs(projectId);
             setEnvVars(data);
         } catch (error) {
-            console.error("Lỗi tải biến môi trường", error);
+            console.error("Environment Variable Loading Error", error);
         } finally {
             setIsLoading(false);
         }
@@ -51,7 +51,7 @@ export const EnvVariablesTab = ({ projectId }: EnvVariablesTabProps) => {
         setEditingId(env.id);
         setFormData({
             keyName: env.keyName,
-            // LOGIC SỬA GẮT: Nếu là secret -> Để trống bắt nhập lại. Nếu không -> Bốc value cũ lên.
+            // Nếu là secret -> Để trống bắt nhập lại. Nếu không -> Bốc value cũ lên.
             value: env.isSecret ? '' : env.value,
             isSecret: env.isSecret
         });
@@ -62,7 +62,7 @@ export const EnvVariablesTab = ({ projectId }: EnvVariablesTabProps) => {
     const handleSubmitModal = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!formData.keyName.trim() || !formData.value.trim()) {
-            toast.error("Vui lòng điền đầy đủ Key và Value.");
+            toast.error("Please fill in all Key and Value fields.");
             return;
         }
 
@@ -79,7 +79,7 @@ export const EnvVariablesTab = ({ projectId }: EnvVariablesTabProps) => {
             setIsModalOpen(false);
             fetchEnvs();
         } catch (error: any) {
-            const msg = error.response?.data?.message || "Có lỗi xảy ra khi lưu biến môi trường.";
+            const msg = error.response?.data?.message || "An error occurred while saving environment variables.";
             toast.error(msg);
         } finally {
             setIsSubmitting(false);
@@ -89,8 +89,8 @@ export const EnvVariablesTab = ({ projectId }: EnvVariablesTabProps) => {
     // Xóa biến môi trường ngay lập tức
     const handleDelete = async (envId: number) => {
         const result = await Swal.fire({
-            title: 'Xác nhận xóa?',
-            text: "Bạn có chắc chắn muốn xóa biến môi trường này không? Hành động này có thể làm ứng dụng ngừng hoạt động nếu thiếu biến cấu hình.",
+            title: 'Are you sure you want to delete this?',
+            text: "Are you sure you want to delete this environment variable? This action may cause the application to stop working if required configuration variables are missing.",
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#dc2626',
@@ -102,16 +102,16 @@ export const EnvVariablesTab = ({ projectId }: EnvVariablesTabProps) => {
         if (result.isConfirmed) {
             try {
                 await projectApi.deleteEnvVar(projectId, envId);
-                toast.success("Xóa biến môi trường thành công!");
+                toast.success("Environment variable deleted successfully!");
                 fetchEnvs(); // Tải lại danh sách sau khi xóa
             } catch (error: any) {
                 const data = error.response?.data;
-                let errMsg = data?.message || "Có lỗi xảy ra khi xóa biến môi trường.";
+                let errMsg = data?.message || "An error occurred while deleting the environment variable.";
                 
                 // Bắt lỗi chi tiết từ backend nếu có
                 if (data?.errors && typeof data.errors === 'object') {
                     const errorDetails = Object.values(data.errors).join('\n- ');
-                    errMsg = `${errMsg}\n\nChi tiết lỗi:\n- ${errorDetails}`;
+                    errMsg = `${errMsg}\n\nError Details:\n- ${errorDetails}`;
                 }
                 
                 toast.error(errMsg, { duration: 5000 });
@@ -120,7 +120,7 @@ export const EnvVariablesTab = ({ projectId }: EnvVariablesTabProps) => {
     };
 
     if (isLoading) {
-        return <div className="p-8 text-center text-gray-500 animate-pulse">Đang tải cấu hình...</div>;
+        return <div className="p-8 text-center text-gray-500 animate-pulse">Loading configuration...</div>;
     }
 
     return (
@@ -129,7 +129,7 @@ export const EnvVariablesTab = ({ projectId }: EnvVariablesTabProps) => {
             <div className="flex items-center justify-between">
                 <div>
                     <h3 className="text-lg font-bold text-gray-900">Environment Variables</h3>
-                    <p className="text-sm text-gray-500">Quản lý cấu hình động cho ứng dụng. Các thay đổi sẽ được áp dụng ở lần deploy tiếp theo.</p>
+                    <p className="text-sm text-gray-500">Manage dynamic configurations for the application. Changes will be applied in the next deployment.</p>
                 </div>
                 <button
                     onClick={handleOpenAddModal}
@@ -142,7 +142,7 @@ export const EnvVariablesTab = ({ projectId }: EnvVariablesTabProps) => {
             {/* Bảng Danh sách Biến (Chỉ hiển thị, không có input) */}
             <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden flex flex-col max-h-[500px]">
                 
-                {/* SỬA GẮT: Thêm sticky, top-0 và z-10 để ghim Header trên cùng */}
+                {/* Thêm sticky, top-0 và z-10 để ghim Header trên cùng */}
                 <div className="grid grid-cols-12 gap-4 p-4 border-b border-gray-200 bg-gray-50 text-xs font-bold text-gray-500 uppercase tracking-wider sticky top-0 z-10 shadow-sm">
                     <div className="col-span-4">Key</div>
                     <div className="col-span-5">Value</div>
@@ -150,10 +150,10 @@ export const EnvVariablesTab = ({ projectId }: EnvVariablesTabProps) => {
                     <div className="col-span-2 text-right pr-4">Actions</div>
                 </div>
 
-                {/* SỬA GẮT: Thêm overflow-y-auto để tạo thanh cuộn dọc cho phần nội dung */}
+                {/* Thêm overflow-y-auto để tạo thanh cuộn dọc cho phần nội dung */}
                 <div className="divide-y divide-gray-100 overflow-y-auto">
                     {envVars.length === 0 ? (
-                        <div className="p-8 text-center text-gray-500">Chưa có biến môi trường nào được cấu hình.</div>
+                        <div className="p-8 text-center text-gray-500">No environment variables have been configured yet.</div>
                     ) : (
                         envVars.map((env) => (
                             <div key={env.id} className="grid grid-cols-12 gap-4 p-4 items-center hover:bg-gray-50/50 transition-colors">
@@ -185,14 +185,14 @@ export const EnvVariablesTab = ({ projectId }: EnvVariablesTabProps) => {
                                     <button
                                         onClick={() => handleOpenEditModal(env)}
                                         className="p-1.5 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded transition-colors cursor-pointer"
-                                        title="Chỉnh sửa"
+                                        title="Edit"
                                     >
                                         <FiEdit2 size={16} />
                                     </button>
                                     <button
                                         onClick={() => handleDelete(env.id)}
                                         className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors cursor-pointer"
-                                        title="Xóa biến"
+                                        title="Delete Variable"
                                     >
                                         <FiTrash2 size={16} />
                                     </button>
@@ -209,7 +209,7 @@ export const EnvVariablesTab = ({ projectId }: EnvVariablesTabProps) => {
                     <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden animate-in zoom-in-95 duration-200">
                         <div className="px-6 py-4 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
                             <h3 className="text-lg font-bold text-gray-900">
-                                {editingId ? 'Cập nhật biến cấu hình' : 'Thêm biến môi trường mới'}
+                                {editingId ? 'Update configuration variable' : 'Add new environment variable'}
                             </h3>
                         </div>
 
@@ -233,11 +233,11 @@ export const EnvVariablesTab = ({ projectId }: EnvVariablesTabProps) => {
                             <div>
                                 <label className="block text-sm font-semibold text-gray-900 mb-1.5 flex items-center justify-between">
                                     Value 
-                                    {editingId && formData.isSecret && <span className="text-xs text-amber-600 font-normal">* Yêu cầu nhập giá trị mới để cập nhật</span>}
+                                    {editingId && formData.isSecret && <span className="text-xs text-amber-600 font-normal">* Please enter a new value to update.</span>}
                                 </label>
                                 <textarea
                                     rows={4}
-                                    placeholder={editingId && formData.isSecret ? "Nhập mã bí mật mới vào đây..." : "Dán giá trị cấu hình vào đây..."}
+                                    placeholder={editingId && formData.isSecret ? 'Enter new secret key here...' : 'Paste configuration value here...'}
                                     value={formData.value}
                                     onChange={(e) => setFormData({ ...formData, value: e.target.value })}
                                     className="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all resize-y"
@@ -259,8 +259,8 @@ export const EnvVariablesTab = ({ projectId }: EnvVariablesTabProps) => {
                                     <div className="w-9 h-5 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600"></div>
                                 </label>
                                 <div>
-                                    <p className="text-sm font-semibold text-gray-900">Bảo mật giá trị (Secret)</p>
-                                    <p className="text-xs text-gray-500 mt-1">Sử dụng cho Token, Password, API Key. Giá trị sẽ được mã hóa và không thể xem lại sau khi lưu.</p>
+                                    <p className="text-sm font-semibold text-gray-900">Secure Value(Secret)</p>
+                                    <p className="text-xs text-gray-500 mt-1">Used for Tokens, Passwords, and API Keys. Values will be encrypted and cannot be viewed after saving.</p>
                                 </div>
                             </div>
 
@@ -279,7 +279,7 @@ export const EnvVariablesTab = ({ projectId }: EnvVariablesTabProps) => {
                                     className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
                                 >
                                     {isSubmitting ? <FiLoader className="animate-spin" /> : null}
-                                    {editingId ? 'Lưu cập nhật' : 'Tạo biến mới'}
+                                    {editingId ? 'Save Changes' : 'Create New Variable'}
                                 </button>
                             </div>
                         </form>

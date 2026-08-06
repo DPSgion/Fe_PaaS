@@ -1,5 +1,4 @@
 // src/components/layout/Header.tsx
-import { FiSearch } from 'react-icons/fi';
 import { NotificationDropdown } from '../../features/notification/components/NotificationDropdown';
 import { ProfileDropdown } from '../ui/ProfileDropdown';
 
@@ -15,14 +14,14 @@ export const Header = () => {
       </div>
 
       {/* Ở giữa: Thanh tìm kiếm nhanh (Nâng cấp hợp lý hơn wireframe) */}
-      <div className="relative w-96">
+      {/* <div className="relative w-96">
         <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
         <input
           type="search"
           placeholder="Search projects, clusters, users..."
           className="w-full bg-gray-50 border border-gray-200 rounded-lg py-2 pl-10 pr-4 text-sm focus:ring-2 focus:ring-indigo-200 focus:border-indigo-400 outline-none transition"
         />
-      </div>
+      </div> */}
 
       {/* Bên phải: Actions & Profile */}
       <div className="flex items-center gap-5">

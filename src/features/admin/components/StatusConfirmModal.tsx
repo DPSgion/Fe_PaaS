@@ -42,7 +42,7 @@ export const StatusConfirmModal = ({ user, onClose, onConfirm }: StatusConfirmMo
               <textarea
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                placeholder="Ví dụ: Vi phạm quy định hệ thống..."
+                placeholder="Example: Violation of system rules..."
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 outline-none resize-none h-24"
                 disabled={isSubmitting}
                 required
@@ -50,7 +50,7 @@ export const StatusConfirmModal = ({ user, onClose, onConfirm }: StatusConfirmMo
             </div>
           ) : (
             <p className="text-sm text-gray-700">
-              Bạn có chắc chắn muốn mở khóa tài khoản <strong>{user.username}</strong>? Người dùng này sẽ có thể đăng nhập và sử dụng hệ thống bình thường trở lại.
+              Are you sure you want to unlock this account?<strong>{user.username}</strong>? This user will be able to log in and use the system normally again.
             </p>
           )}
         </div>

@@ -8,7 +8,7 @@ export const CreateProject = () => {
     const navigate = useNavigate();
 
     // =========================================================
-    // STATE - STEP 1: DANH SÁCH REPOSITORY
+    // STATE - STEP 1: REPOSITORY LIST
     // =========================================================
     const [step, setStep] = useState<1 | 2>(1);
     const [repos, setRepos] = useState<GithubRepo[]>([]);
@@ -16,7 +16,7 @@ export const CreateProject = () => {
     const [repoSearchQuery, setRepoSearchQuery] = useState('');
 
     // =========================================================
-    // STATE - STEP 2: CẤU HÌNH PROJECT & BRANCH
+    // STATE - STEP 2: PROJECT & BRANCH CONFIGURATION
     // =========================================================
     const [selectedRepo, setSelectedRepo] = useState<GithubRepo | null>(null);
     const [projectName, setProjectName] = useState('');
@@ -25,11 +25,10 @@ export const CreateProject = () => {
     const [isLoadingBranches, setIsLoadingBranches] = useState(false);
     const [selectedBranch, setSelectedBranch] = useState('');
 
-    // Quản lý trạng thái của Searchable Dropdown
+    // Manage Searchable Dropdown state
     const [isBranchDropdownOpen, setIsBranchDropdownOpen] = useState(false);
     const [branchSearchQuery, setBranchSearchQuery] = useState('');
     const dropdownRef = useRef<HTMLDivElement>(null);
-
 
     const [showAdvanced, setShowAdvanced] = useState(false);
     const [rootDirectory, setRootDirectory] = useState('');
@@ -48,8 +47,8 @@ export const CreateProject = () => {
                 const data = await projectApi.getMyRepositories();
                 setRepos(data);
             } catch (error) {
-                console.error("Lỗi khi tải danh sách repository", error);
-                toast.error("Không thể kết nối với GitHub. Vui lòng kiểm tra lại cấu hình liên kết ở Profile.");
+                console.error("Failed to load repository list", error);
+                toast.error("Unable to connect to GitHub. Please check your account integration in Profile.");
             } finally {
                 setIsLoadingRepos(false);
             }
@@ -100,8 +99,8 @@ export const CreateProject = () => {
             const branchData = await projectApi.getRepoBranches(owner, repoName);
             setBranches(branchData);
         } catch (error) {
-            console.error("Lỗi lấy danh sách nhánh", error);
-            toast.error("Không thể tải danh sách nhánh từ GitHub.");
+            console.error("Failed to fetch branches", error);
+            toast.error("Failed to load branch list from GitHub.");
         } finally {
             setIsLoadingBranches(false);
         }
@@ -120,25 +119,25 @@ export const CreateProject = () => {
         try {
             const payload = {
                 projectName: projectName,
-                repoFullName: selectedRepo.full_name, // VD: phuong-devops/cupzone
-                branch: selectedBranch, // VD: main
+                repoFullName: selectedRepo.full_name, // E.g., phuong-devops/cupzone
+                branch: selectedBranch, // E.g., main
                 targetPort: parseInt(targetPort, 10),
                 rootDirectory: rootDirectory.trim() === '' ? null : rootDirectory.trim()
             };
 
-            // Gọi API thực tế
+            // Call actual API
             const result: any = await projectApi.importProject(payload);
 
-            // LƯU Ý KỸ THUẬT:
-            // Backend của bạn hiện tại hàm importProject chỉ trả về thực thể Project (có result.id).
-            // Nó chưa tạo ra Environment (Môi trường) cho Project này. 
-            // Để Frontend không bị lỗi trắng trang khi gọi URL, tạm thời tôi gán envId = 'default'.
+            // TECHNICAL NOTE:
+            // Backend importProject currently only returns the Project entity (with result.id).
+            // It has not created an Environment for this Project yet. 
+            // Temporarily set envId = 'default' to avoid blank page on Frontend navigation.
             navigate(`/project/${result.id}/env/default`);
 
         } catch (error: any) {
-            console.error("Lỗi khi tạo project", error);
-            // Hiển thị chính xác câu chửi (BusinessException 400, 401) từ Spring Boot trả lên
-            const errorMessage = error.response?.data?.message || "Có lỗi xảy ra khi khởi tạo dự án.";
+            console.error("Error creating project", error);
+            // Display exact error message (BusinessException 400, 401) returned from Spring Boot
+            const errorMessage = error.response?.data?.message || "An error occurred while initializing the project.";
             toast.error(errorMessage);
             setIsDeploying(false);
         }
@@ -153,23 +152,23 @@ export const CreateProject = () => {
             <div className="mb-8">
                 <h2 className="text-3xl font-bold text-gray-900 tracking-tight">Let's build something new.</h2>
                 <p className="text-gray-500 mt-2">
-                    {step === 1 ? 'Chọn một Repository từ GitHub để bắt đầu quá trình triển khai.' : 'Xác nhận cấu hình mã nguồn trước khi triển khai.'}
+                    {step === 1 ? 'Select a GitHub repository to get started.' : 'Configure source settings before deployment.'}
                 </p>
             </div>
 
-            {/* SỬA GẮT 1: Bỏ overflow-hidden ở thẻ bao ngoài cùng để Dropdown thò ra ngoài thoải mái */}
+            {/* Remove overflow-hidden on outer container so dropdown renders freely outside */}
             <div className="bg-white rounded-2xl border border-gray-200 shadow-sm relative min-h-[400px]">
 
-                {/* ======================= BƯỚC 1: CHỌN REPO ======================= */}
+                {/* ======================= STEP 1: SELECT REPO ======================= */}
                 {step === 1 && (
                     <div className="animate-in slide-in-from-left-4 fade-in duration-300 flex flex-col h-full">
-                        {/* Header của form Bước 1 (Bo góc trên) */}
+                        {/* Step 1 form header (Rounded top) */}
                         <div className="p-4 border-b border-gray-100 bg-gray-50/50 rounded-t-2xl">
                             <div className="relative">
                                 <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
                                 <input
                                     type="text"
-                                    placeholder="Tìm kiếm repository..."
+                                    placeholder="Search repositories..."
                                     value={repoSearchQuery}
                                     onChange={(e) => setRepoSearchQuery(e.target.value)}
                                     disabled={isLoadingRepos}
@@ -178,12 +177,12 @@ export const CreateProject = () => {
                             </div>
                         </div>
 
-                        {/* Repo List (Bo góc dưới) */}
+                        {/* Repo List (Rounded bottom) */}
                         <div className="flex-1">
                             {isLoadingRepos ? (
                                 <div className="flex flex-col items-center justify-center h-[350px] text-gray-400 gap-3 rounded-b-2xl">
                                     <FiLoader className="animate-spin" size={32} />
-                                    <p className="text-sm font-medium">Đang tải danh sách từ GitHub...</p>
+                                    <p className="text-sm font-medium">Loading repositories from GitHub...</p>
                                 </div>
                             ) : filteredRepos.length > 0 ? (
                                 <div className="divide-y divide-gray-100 max-h-[500px] overflow-y-auto rounded-b-2xl">
@@ -221,8 +220,8 @@ export const CreateProject = () => {
                                         <FiSearch size={24} className="text-gray-400" />
                                     </div>
                                     <div className="text-center">
-                                        <h4 className="text-base font-bold text-gray-900">Không tìm thấy Repository</h4>
-                                        <p className="text-sm mt-1 max-w-sm">Không có dự án nào khớp với từ khóa "{repoSearchQuery}".</p>
+                                        <h4 className="text-base font-bold text-gray-900">No Repositories Found</h4>
+                                        <p className="text-sm mt-1 max-w-sm">No projects matching the search keyword "{repoSearchQuery}".</p>
                                     </div>
                                 </div>
                             )}
@@ -230,11 +229,11 @@ export const CreateProject = () => {
                     </div>
                 )}
 
-                {/* ======================= BƯỚC 2: CẤU HÌNH & DEPLOY ======================= */}
+                {/* ======================= STEP 2: CONFIGURATION & DEPLOY ======================= */}
                 {step === 2 && selectedRepo && (
                     <div className="animate-in slide-in-from-right-8 fade-in duration-300 flex flex-col h-full min-h-[400px]">
 
-                        {/* Header của form (Bo góc trên) */}
+                        {/* Form header (Rounded top) */}
                         <div className="px-6 py-4 border-b border-gray-100 flex items-center gap-4 bg-gray-50/50 rounded-t-2xl">
                             <button
                                 onClick={handleBackToRepos}
@@ -249,10 +248,10 @@ export const CreateProject = () => {
                             </div>
                         </div>
 
-                        {/* SỬA GẮT 2: Thêm `relative z-20` để ép toàn bộ thân form nằm đè lên trên cái Footer */}
+                        {/* Add `relative z-20` to render form body above footer */}
                         <div className="p-8 flex-1 space-y-6 max-w-2xl relative z-20">
 
-                            {/* Cấu hình Tên Project */}
+                            {/* Project Name Configuration */}
                             <div>
                                 <label className="block text-sm font-semibold text-gray-900 mb-2">Project Name</label>
                                 <input
@@ -261,10 +260,10 @@ export const CreateProject = () => {
                                     onChange={(e) => setProjectName(e.target.value)}
                                     className="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all font-mono"
                                 />
-                                <p className="text-xs text-gray-500 mt-2">Tên dự án sẽ được dùng để tạo định danh và URL nội bộ.</p>
+                                <p className="text-xs text-gray-500 mt-2">The project name will be used to generate identifier and internal URL.</p>
                             </div>
 
-                            {/* Cấu hình Target Port */}
+                            {/* Target Port Configuration */}
                             <div>
                                 <label className="block text-sm font-semibold text-gray-900 mb-2">Target Port</label>
                                 <input
@@ -277,10 +276,10 @@ export const CreateProject = () => {
                                     className="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all font-mono"
                                     required
                                 />
-                                <p className="text-xs text-gray-500 mt-2">Cổng (port) mà ứng dụng của bạn đang lắng nghe bên trong Container.</p>
+                                <p className="text-xs text-gray-500 mt-2">The port that your application listens to inside the container.</p>
                             </div>
 
-                            {/* Cấu hình Nhánh (Searchable Dropdown) */}
+                            {/* Branch Configuration (Searchable Dropdown) */}
                             <div className="relative" ref={dropdownRef}>
                                 <label className="block text-sm font-semibold text-gray-900 mb-2">Production Branch</label>
 
@@ -296,7 +295,7 @@ export const CreateProject = () => {
                                     {isLoadingBranches ? <FiLoader className="animate-spin text-gray-400" /> : <FiChevronDown className="text-gray-400" />}
                                 </button>
 
-                                {/* SỬA GẮT 3: Tăng z-index lên z-50 và tăng shadow-2xl để Dropdown bay hẳn lên trên cùng */}
+                                {/* Increase z-index to z-50 and shadow-2xl for dropdown overlay */}
                                 {isBranchDropdownOpen && (
                                     <div className="absolute z-50 w-full mt-2 bg-white border border-gray-200 rounded-xl shadow-2xl overflow-hidden animate-in fade-in slide-in-from-top-2">
                                         <div className="p-2 border-b border-gray-100">
@@ -304,7 +303,7 @@ export const CreateProject = () => {
                                                 <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={14} />
                                                 <input
                                                     type="text"
-                                                    placeholder="Tìm nhánh..."
+                                                    placeholder="Search branches..."
                                                     value={branchSearchQuery}
                                                     onChange={(e) => setBranchSearchQuery(e.target.value)}
                                                     className="w-full pl-9 pr-3 py-2 bg-gray-50 border border-transparent rounded-lg text-sm focus:outline-none focus:bg-white focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all"
@@ -331,7 +330,7 @@ export const CreateProject = () => {
                                                 </ul>
                                             ) : (
                                                 <div className="p-4 text-center text-sm text-gray-500">
-                                                    Không tìm thấy nhánh phù hợp.
+                                                    No matching branches found.
                                                 </div>
                                             )}
                                         </div>
@@ -339,8 +338,7 @@ export const CreateProject = () => {
                                 )}
                             </div>
 
-                            {/* ===================================== */}
-                            {/* CHÈN GIAO DIỆN ADVANCED SETTINGS VÀO ĐÂY */}
+                            {/* ADVANCED SETTINGS INTERFACE */}
                             <div className="mt-8 border-t border-gray-200 pt-6">
                                 <button
                                     type="button"
@@ -363,9 +361,9 @@ export const CreateProject = () => {
                                             </span>
                                             <input
                                                 type="text"
-                                                placeholder="e.g. backend/src (Bỏ trống nếu là thư mục gốc)"
+                                                placeholder="e.g. backend/src (Leave blank if root directory)"
                                                 value={rootDirectory}
-                                                // Chặn gõ ".." hoặc bắt đầu bằng "/" ngay trên UI để phòng hờ thêm
+                                                // Prevent leading "/" or ".." input directly from UI
                                                 onChange={(e) => {
                                                     let val = e.target.value;
                                                     if (val.startsWith('/')) val = val.substring(1);
@@ -376,14 +374,14 @@ export const CreateProject = () => {
                                             />
                                         </div>
                                         <p className="text-xs text-gray-500 mt-2.5">
-                                            Thư mục chứa mã nguồn và <code className="bg-gray-200 px-1 py-0.5 rounded text-gray-700">Dockerfile</code>. Mặc định hệ thống sẽ build ở thư mục gốc của repository.
+                                            Directory containing source code and <code className="bg-gray-200 px-1 py-0.5 rounded text-gray-700">Dockerfile</code>. Defaults to the repository root directory.
                                         </p>
                                     </div>
                                 )}
                             </div>
                         </div>
 
-                        {/* Footer (Bo góc dưới và hạ z-index xuống thấp hơn form body) */}
+                        {/* Footer (Rounded bottom with lower z-index than form body) */}
                         <div className="px-6 py-4 bg-gray-50 border-t border-gray-100 flex justify-end rounded-b-2xl relative z-10">
                             <button
                                 onClick={handleDeploy}
@@ -392,10 +390,10 @@ export const CreateProject = () => {
                             >
                                 {isDeploying ? (
                                     <>
-                                        <FiLoader className="animate-spin" /> Deploying...
+                                        <FiLoader className="animate-spin" /> Importing...
                                     </>
                                 ) : (
-                                    'Deploy'
+                                    'Import'
                                 )}
                             </button>
                         </div>

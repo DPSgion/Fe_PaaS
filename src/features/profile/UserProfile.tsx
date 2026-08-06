@@ -8,40 +8,40 @@ import toast from 'react-hot-toast';
 export const UserProfile = () => {
     const navigate = useNavigate();
 
-    // Trạng thái loading để tránh render form khi chưa có dữ liệu
+    // Loading state to prevent rendering form before data is fetched
     const [isLoading, setIsLoading] = useState(true);
 
-    // Lưu trữ toàn bộ dữ liệu gốc từ API
+    // Store original data from API
     const [userData, setUserData] = useState<UserProfileResponse | null>(null);
 
-    // State cho các trường cho phép chỉnh sửa
+    // State for editable fields
     const [formData, setFormData] = useState({
         fullName: '',
-        // Dọn đường sẵn cho tính năng upload avatar sau này
+        // Placeholder for future avatar upload functionality
         avatarUrl: '',
     });
 
-    // State quản lý luồng GitHub
+    // State managing GitHub workflow
     const [githubUsername, setGithubUsername] = useState<string | null>(null);
 
-    // Gọi API lấy thông tin khi trang vừa load
+    // Fetch user profile on component mount
     useEffect(() => {
         const fetchUserProfile = async () => {
             try {
                 const data = await userApi.getMe();
                 setUserData(data);
 
-                // Đổ dữ liệu vào form cho phép sửa
+                // Populate editable form fields
                 setFormData({
                     fullName: data.fullName,
                     avatarUrl: data.avatarUrl,
                 });
 
-                // Cập nhật trạng thái GitHub
+                // Update GitHub status
                 setGithubUsername(data.githubUsername);
             } catch (error) {
                 console.error("Failed to fetch user profile:", error);
-                // TODO: Bắn Toast báo lỗi hoặc đá văng ra login nếu lỗi 401
+                // TODO: Trigger error Toast or redirect to login if 401 error
             } finally {
                 setIsLoading(false);
             }
@@ -56,7 +56,7 @@ export const UserProfile = () => {
     };
 
     const handleUpdateProfile = async (e: React.FormEvent) => {
-        // Chặn hành vi reload mặc định của Form HTML
+        // Prevent default form submission reload
         e.preventDefault();
 
         try {
@@ -64,22 +64,22 @@ export const UserProfile = () => {
                 fullName: formData.fullName,
             };
 
-            // 1. Gọi API cập nhật xuống Spring Boot
+            // 1. Call update API to Spring Boot
             await userApi.updateProfile(payload);
 
-            // 2. Bắn thông báo (Lúc này form đã hết lỗi nổi bọt, sẽ chỉ hiện 1 lần)
-            toast.success("Cập nhật thông tin cá nhân thành công!");
+            // 2. Trigger notification
+            toast.success("Profile updated successfully!");
 
-            // 3. Ép trình duyệt tải lại toàn bộ trang web để Header ăn tên mới
+            // 3. Reload page to reflect new name in Header
             window.location.reload();
 
         } catch (err: any) {
-            const errorMessage = err.response?.data?.message || 'Lỗi hệ thống. Không thể cập nhật thông tin lúc này.';
+            const errorMessage = err.response?.data?.message || 'System error. Unable to update profile at this time.';
             toast.error(errorMessage);
         }
     };
 
-    // State cho luồng đổi mật khẩu
+    // State for password change flow
     const [passwordData, setPasswordData] = useState({
         oldPassword: '',
         newPassword: '',
@@ -91,65 +91,65 @@ export const UserProfile = () => {
     const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
         setPasswordData(prev => ({ ...prev, [name]: value }));
-        setPasswordError(''); // Xóa lỗi khi người dùng gõ lại
+        setPasswordError(''); // Clear error when user types
     };
 
     const handleSubmitPassword = async (e: React.FormEvent) => {
         e.preventDefault();
 
-        // 1. Validate cơ bản ở Frontend (Chặn ngay tại cửa)
+        // 1. Basic frontend validation
         if (passwordData.newPassword !== passwordData.confirmPassword) {
-            setPasswordError('Mật khẩu xác nhận không khớp!');
+            setPasswordError('Confirmation password does not match!');
             return;
         }
         if (passwordData.newPassword.length < 6) {
-            setPasswordError('Mật khẩu mới phải có ít nhất 6 ký tự!');
+            setPasswordError('New password must be at least 6 characters long!');
             return;
         }
         if (passwordData.oldPassword === passwordData.newPassword) {
-            setPasswordError('Mật khẩu mới không được trùng với mật khẩu cũ!');
+            setPasswordError('New password cannot be the same as old password!');
             return;
         }
 
         try {
-            // 2. Gọi API thực tế xuống Spring Boot
+            // 2. Call password change API on Spring Boot
             const successMessage = await userApi.changePassword({
                 oldPassword: passwordData.oldPassword,
                 newPassword: passwordData.newPassword
             });
 
-            // 3. Xử lý thành công theo đúng yêu cầu Backend
-            // Hiển thị text từ Backend trả về ("Đổi mật khẩu thành công!...")
-            toast.success(successMessage || "Đổi mật khẩu thành công! Vui lòng đăng nhập lại.");
+            // 3. Handle success response from Backend
+            // Display backend message ("Password changed successfully!...")
+            toast.success(successMessage || "Password changed successfully! Please log in again.");
 
-            // 4. Xóa session hiện tại và ép đăng nhập lại
+            // 4. Clear current session and enforce re-login
             localStorage.removeItem('paas_user');
 
-            // Ép tải lại trang để Axios Interceptor dọn dẹp các header cũ nếu có, bay về /login
+            // Force redirect to /login
             window.location.href = '/login';
 
         } catch (err: any) {
-            // 5. Bắt các lỗi BusinessException (400, 404) từ Backend trả lên
-            // Spring Boot thường trả lỗi trong err.response.data.message hoặc err.response.data
-            const errorMessage = err.response?.data?.message || err.response?.data || 'Lỗi hệ thống. Không thể đổi mật khẩu lúc này.';
+            // 5. Catch BusinessException errors (400, 404) from Backend
+            // Spring Boot usually returns errors in err.response.data.message or err.response.data
+            const errorMessage = err.response?.data?.message || err.response?.data || 'System error. Unable to change password at this time.';
             setPasswordError(errorMessage);
         }
     };
 
     const handleLinkGithub = () => {
-        // 1. Khai báo Client ID của app GitHub bạn đã tạo
+        // 1. Declare Client ID of your GitHub app
         const GITHUB_CLIENT_ID = 'Ov23linZs1mca51AJVje';
 
-        // 2. Đường dẫn Frontend hứng kết quả (Phải khớp với Authorization callback URL trên GitHub)
+        // 2. Frontend callback URL (Must match Authorization callback URL on GitHub)
         const REDIRECT_URI = 'http://localhost:5173/github/callback';
 
-        // 3. Chuyển hướng người dùng sang GitHub để xin quyền
+        // 3. Redirect user to GitHub for authorization
         const githubAuthUrl = `https://github.com/login/oauth/authorize?client_id=${GITHUB_CLIENT_ID}&redirect_uri=${REDIRECT_URI}&scope=user:email`;
 
         window.location.href = githubAuthUrl;
     };
 
-    // Hiển thị màn hình chờ trong lúc gọi API
+    // Display loading screen while fetching API
     if (isLoading) {
         return (
             <div className="flex items-center justify-center h-64">
@@ -172,7 +172,7 @@ export const UserProfile = () => {
 
             <div className="mb-6">
                 <h2 className="text-2xl font-bold text-gray-900">My Profile</h2>
-                <p className="text-sm text-gray-500 mt-1">Quản lý thông tin cá nhân và thiết lập tài khoản liên kết.</p>
+                <p className="text-sm text-gray-500 mt-1">Manage personal information and linked account settings.</p>
             </div>
 
             <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
@@ -234,27 +234,27 @@ export const UserProfile = () => {
                         {/* ========================================================= */}
                         <div className="mt-6 p-4 border border-gray-200 rounded-lg bg-gray-50 flex items-center justify-between">
                             <div>
-                                <h4 className="text-sm font-bold text-gray-900">Liên kết tài khoản GitHub</h4>
+                                <h4 className="text-sm font-bold text-gray-900">Link GitHub Account</h4>
                                 {githubUsername ? (
                                     <p className="text-xs text-green-600 mt-1 font-medium flex items-center gap-1">
-                                        <FiLink /> Tài khoản hiện tại: <strong className="text-gray-900">@{githubUsername}</strong>
+                                        <FiLink /> Current account: <strong className="text-gray-900">@{githubUsername}</strong>
                                     </p>
                                 ) : (
-                                    <p className="text-xs text-gray-500 mt-1">Sử dụng để cấp quyền truy cập vào các repository của bạn.</p>
+                                    <p className="text-xs text-gray-500 mt-1">Used to grant access to your repositories.</p>
                                 )}
                             </div>
 
                             {githubUsername ? (
-                                // Nút trạng thái vô hiệu hóa (disabled)
+                                // Disabled status button
                                 <button
                                     type="button"
                                     disabled
                                     className="flex items-center gap-2 bg-green-50 border border-green-200 text-green-700 px-4 py-2 rounded-lg text-sm font-semibold cursor-not-allowed opacity-80"
                                 >
-                                    <FiCheck size={18} /> Đã liên kết
+                                    <FiCheck size={18} /> Linked
                                 </button>
                             ) : (
-                                // Nút liên kết (chỉ hiện khi chưa có githubUsername)
+                                // Link button (only shown when githubUsername is not set)
                                 <button
                                     type="button"
                                     onClick={handleLinkGithub}
@@ -266,14 +266,14 @@ export const UserProfile = () => {
                         </div>
 
                         {/* ========================================================= */}
-                        {/* SECTION 3: SECURITY (ĐỔI MẬT KHẨU)                          */}
+                        {/* SECTION 3: SECURITY (CHANGE PASSWORD)                     */}
                         {/* ========================================================= */}
                         <div className="space-y-4 pt-2">
                             <h4 className="text-sm font-bold text-gray-900 border-b border-gray-100 pb-2 flex items-center gap-2">
                                 <FiShield className="text-indigo-500" /> Security
                             </h4>
 
-                            {/* Lưu ý: Form đổi mật khẩu phải độc lập với Form đổi thông tin ở trên */}
+                            {/* Note: Password change form must be independent from info form above */}
                             <form onSubmit={handleSubmitPassword} className="border border-gray-200 rounded-xl p-5 bg-white space-y-4">
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                     <div>
@@ -406,7 +406,7 @@ export const UserProfile = () => {
                             Cancel
                         </Button>
 
-                        {/* Mấu chốt nằm ở đây: Dùng thuộc tính form="id" để nối nút này với form ở tuốt bên trên */}
+                        {/* Key point: Use form="id" attribute to bind this button to the form above */}
                         <Button
                             type="submit"
                             form="profile-update-form"

@@ -53,7 +53,7 @@ export const ProjectSettingsTab = ({ projectId, initialData, onUpdateSuccess }: 
                     repo = pathParts[1].replace('.git', ''); // Đề phòng dính đuôi .git
                 }
             } catch (e) {
-                console.error("URL GitHub không hợp lệ", e);
+                console.error("Invalid GitHub URL", e);
                 return;
             }
 
@@ -64,7 +64,7 @@ export const ProjectSettingsTab = ({ projectId, initialData, onUpdateSuccess }: 
                 const branchData = await projectApi.getRepoBranches(owner, repo);
                 setBranches(branchData);
             } catch (error) {
-                console.error("Lỗi lấy danh sách nhánh", error);
+                console.error("Failed to fetch branch list", error);
             } finally {
                 setIsLoadingBranches(false);
             }
@@ -84,7 +84,7 @@ export const ProjectSettingsTab = ({ projectId, initialData, onUpdateSuccess }: 
         e.preventDefault();
         
         if (!projectName.trim() || !branch.trim() || !targetPort) {
-            toast.error("Vui lòng nhập đầy đủ Tên dự án, Nhánh và Port!");
+            toast.error("Please enter the Project Name, Branch, and Port!");
             return;
         }
 
@@ -102,7 +102,7 @@ export const ProjectSettingsTab = ({ projectId, initialData, onUpdateSuccess }: 
             onUpdateSuccess(); 
             
         } catch (error: any) {
-            const msg = error.response?.data?.message || "Có lỗi xảy ra khi cập nhật cấu hình.";
+            const msg = error.response?.data?.message || "An error occurred while updating the configuration.";
             toast.error(msg);
         } finally {
             setIsSaving(false);
@@ -113,13 +113,13 @@ export const ProjectSettingsTab = ({ projectId, initialData, onUpdateSuccess }: 
         <div className="p-6 space-y-6 animate-in fade-in duration-300 max-w-3xl">
             <div>
                 <h3 className="text-lg font-bold text-gray-900">General Settings</h3>
-                <p className="text-sm text-gray-500">Cập nhật thông tin cơ bản và cấu hình môi trường khởi chạy.</p>
+                <p className="text-sm text-gray-500">Update basic information and launch environment configuration.</p>
             </div>
 
             <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start gap-3 text-amber-800 text-sm">
                 <FiAlertTriangle className="shrink-0 mt-0.5" size={16} />
                 <p>
-                    <strong>Lưu ý:</strong> Bất kỳ sự thay đổi nào tại đây cũng yêu cầu bạn phải bấm nút <strong>Redeploy</strong> ở góc trên bên phải màn hình để hệ thống áp dụng cấu hình mới.
+                    <strong>Note:</strong> Any changes made here require you to click the <strong>Redeploy</strong> button in the top right corner for the system to apply the new configuration.
                 </p>
             </div>
 
@@ -149,7 +149,7 @@ export const ProjectSettingsTab = ({ projectId, initialData, onUpdateSuccess }: 
                         >
                             <span className="flex items-center gap-2">
                                 <span className="w-2 h-2 rounded-full bg-green-500"></span>
-                                {branch || 'Chọn nhánh...'}
+                                {branch || 'Choose branch...'}
                             </span>
                             {isLoadingBranches ? <FiLoader className="animate-spin text-gray-400" /> : <FiChevronDown className="text-gray-400" />}
                         </button>
@@ -161,7 +161,7 @@ export const ProjectSettingsTab = ({ projectId, initialData, onUpdateSuccess }: 
                                         <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={14} />
                                         <input
                                             type="text"
-                                            placeholder="Tìm nhánh..."
+                                            placeholder="Find branch..."
                                             value={branchSearchQuery}
                                             onChange={(e) => setBranchSearchQuery(e.target.value)}
                                             className="w-full pl-9 pr-3 py-2 bg-gray-50 border border-transparent rounded-lg text-sm focus:outline-none focus:bg-white focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all"
@@ -189,7 +189,7 @@ export const ProjectSettingsTab = ({ projectId, initialData, onUpdateSuccess }: 
                                         </ul>
                                     ) : (
                                         <div className="p-4 text-center text-sm text-gray-500">
-                                            {isLoadingBranches ? 'Đang tải nhánh...' : 'Không tìm thấy nhánh phù hợp.'}
+                                            {isLoadingBranches ? 'Loading branch...' : 'No matching branches found.'}
                                         </div>
                                     )}
                                 </div>
@@ -221,7 +221,7 @@ export const ProjectSettingsTab = ({ projectId, initialData, onUpdateSuccess }: 
                         </span>
                         <input
                             type="text"
-                            placeholder="e.g. backend/src (Bỏ trống nếu là thư mục gốc)"
+                            placeholder="e.g. backend/src (Leave blank if root directory)"
                             value={rootDirectory}
                             onChange={(e) => {
                                 let val = e.target.value;
@@ -241,7 +241,7 @@ export const ProjectSettingsTab = ({ projectId, initialData, onUpdateSuccess }: 
                         className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2.5 rounded-lg text-sm font-bold shadow-sm transition-all disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
                     >
                         {isSaving ? <FiLoader className="animate-spin" /> : <FiSave />}
-                        {isSaving ? 'Đang lưu...' : 'Lưu cài đặt'}
+                        {isSaving ? 'Saving...' : 'Save Settings'}
                     </button>
                 </div>
             </form>

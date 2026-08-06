@@ -65,7 +65,7 @@ export const AllProjects = () => {
                 setTotalPages(response.totalPages);
                 setTotalElements(response.totalElements);
             } catch (error) {
-                console.error("Lỗi lấy danh sách dự án:", error);
+                console.error("Error fetching project list:", error);
             } finally {
                 setIsLoading(false);
             }
@@ -84,14 +84,14 @@ export const AllProjects = () => {
             setIsForceStopping(true);
             try {
                 const msg = await adminApi.forceStopProject(projectToStop.projectId);
-                toast.success(msg || "Đã ép dừng thành công!");
+                toast.success(msg || "Force stop successful!");
 
                 // Đóng Modal và làm mới bảng ngay lập tức
                 setProjectToStop(null);
                 setConfirmStopText('');
                 setRefreshTrigger(prev => prev + 1);
             } catch (error: any) {
-                const errMsg = error.response?.data?.message || "Lỗi mạng khi ép dừng dự án.";
+                const errMsg = error.response?.data?.message || "Network error while force stopping project.";
                 toast.error(errMsg, { duration: 5000 });
             } finally {
                 setIsForceStopping(false);
@@ -165,7 +165,7 @@ export const AllProjects = () => {
                     <div className="absolute inset-0 bg-white/60 backdrop-blur-sm z-10 flex items-center justify-center">
                         <div className="flex flex-col items-center gap-2 text-indigo-600">
                             <FiLoader size={30} className="animate-spin" />
-                            <span className="font-semibold text-sm">Đang lấy dữ liệu từ Server...</span>
+                            <span className="font-semibold text-sm">Fetching data from server...</span>
                         </div>
                     </div>
                 )}
@@ -187,7 +187,7 @@ export const AllProjects = () => {
                             {!isLoading && projects.length === 0 ? (
                                 <tr>
                                     <td colSpan={7} className="px-6 py-12 text-center text-gray-500">
-                                        Không tìm thấy dự án nào khớp với bộ lọc.
+                                        No projects found matching the filter.
                                     </td>
                                 </tr>
                             ) : (
@@ -234,7 +234,7 @@ export const AllProjects = () => {
                                                     </button>
                                                 )}
 
-                                                {/* SỬA GẮT: Thay thẻ a mailto cũ bằng nút mở Modal SendMail */}
+                                                {/* Modal SendMail */}
                                                 <button 
                                                     onClick={() => setMailProject(project)}
                                                     className="text-gray-500 hover:text-gray-800 hover:bg-gray-100 px-2 py-1 rounded font-semibold flex items-center gap-1 text-xs uppercase cursor-pointer transition-colors"
@@ -330,7 +330,7 @@ export const AllProjects = () => {
                 </div>
             )}
 
-            {/* SỬA GẮT: Render Component SendMailModal ở gốc (Root) của file */}
+            {/* Render Component SendMailModal ở gốc (Root) của file */}
             {mailProject && (
                 <SendMailModal 
                     project={mailProject} 

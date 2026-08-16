@@ -1,5 +1,10 @@
 import axios from '../../../lib/axios';
 
+export interface DeleteUserPayload {
+  username: string;
+  email: string;
+}
+
 export interface ResetPasswordPayload {
   password: string;
 }
@@ -85,6 +90,11 @@ export const adminApi = {
 
   resetPassword: async (userId: number, payload: ResetPasswordPayload): Promise<ResetPasswordResponse> => {
     const response = await axios.post(`/admin/users/${userId}/reset-password`, payload);
+    return response.data;
+  },
+
+  deleteUser: async (userId: number, payload: DeleteUserPayload): Promise<void> => {
+    const response = await axios.post(`/admin/users/${userId}/delete`, payload);
     return response.data;
   }
 };

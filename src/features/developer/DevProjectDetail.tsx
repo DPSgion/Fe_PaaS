@@ -444,7 +444,7 @@ export const DevProjectDetail = ({ mode = 'developer' }: DevProjectDetailProps) 
                         </span>
                     </div>
                 </div>
-                <Button variant="outline" size="sm" className="whitespace-nowrap cursor-pointer">Add Custom Domain</Button>
+                {/* <Button variant="outline" size="sm" className="whitespace-nowrap cursor-pointer">Add Custom Domain</Button> */}
             </div>
 
             {/* 3. Tabs Area */}

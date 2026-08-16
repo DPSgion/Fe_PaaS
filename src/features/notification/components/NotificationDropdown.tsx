@@ -71,7 +71,6 @@ export const NotificationDropdown = () => {
     const handleMarkAllAsRead = async () => {
         setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
         try {
-            // SỬA GẮT: Đã gỡ comment để gọi API
             await notificationApi.markAllAsRead();
         } catch (error) {
             console.error("Failed to mark all as read", error);
